@@ -20,14 +20,19 @@ public final class ReputationRulebook {
     private ReputationRulebook() {
     }
 
+    /** 单次投票值对应的声誉效果：赞成 +10，反对 −2，无投票 0。 */
     public static int voteEffect(int value) {
-        // TODO(S3)：实现 ReputationRulebook.voteEffect——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationRulebook.voteEffect 尚未实现");
+        return switch (value) {
+            case 1 -> UPVOTE;
+            case -1 -> DOWNVOTE;
+            case 0 -> 0;
+            default -> throw new IllegalArgumentException("非法投票值: " + value);
+        };
     }
 
+    /** 改投/撤销时只结算“新效果 − 旧效果”，避免重复加减。 */
     public static int voteDelta(int oldValue, int newValue) {
-        // TODO(S3)：实现 ReputationRulebook.voteDelta——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationRulebook.voteDelta 尚未实现");
+        return voteEffect(newValue) - voteEffect(oldValue);
     }
 
     public static int acceptedDelta(long answerAuthorId, long questionAuthorId) {
@@ -36,13 +41,15 @@ public final class ReputationRulebook {
 
     /** 对正向投票增量应用每日上限；负向增量不受限。 */
     public static int applyDailyCap(int delta, int positiveVoteGainToday) {
-        // TODO(S3)：实现 ReputationRulebook.applyDailyCap——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationRulebook.applyDailyCap 尚未实现");
+        if (delta <= 0) {
+            return delta;
+        }
+        int remaining = Math.max(0, DAILY_VOTE_CAP - Math.max(0, positiveVoteGainToday));
+        return Math.min(delta, remaining);
     }
 
     /** 开户时发放的悬赏积分（与声誉是两种不同的“货币”）。 */
     public static int initialPoints(Role role) {
-        // TODO(S3)：实现 ReputationRulebook.initialPoints——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationRulebook.initialPoints 尚未实现");
+        return role == Role.TEACHER ? 1000 : 0;
     }
 }
