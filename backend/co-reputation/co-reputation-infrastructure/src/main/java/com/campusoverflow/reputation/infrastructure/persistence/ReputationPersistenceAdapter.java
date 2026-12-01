@@ -49,6 +49,22 @@ public class ReputationPersistenceAdapter
     }
 
     @Override
+    public java.util.List<ReputationAccount> findAllByUserId(java.util.Collection<Long> userIds) {
+        return accounts.findAllById(userIds).stream().map(ReputationPersistenceAdapter::toDomain).toList();
+    }
+
+    @Override
+    public java.util.List<ReputationAccount> topByReputation(int limit) {
+        return accounts.findTop(org.springframework.data.domain.PageRequest.of(0, limit)).stream()
+                .map(ReputationPersistenceAdapter::toDomain).toList();
+    }
+
+    @Override
+    public java.util.List<ReputationAccount> findAll() {
+        return accounts.findAll().stream().map(ReputationPersistenceAdapter::toDomain).toList();
+    }
+
+    @Override
     public ReputationAccount save(ReputationAccount a) {
         AccountJpaEntity e = accounts.findById(a.userId()).orElseGet(() -> new AccountJpaEntity(a.userId()));
         e.setReputation(a.reputation());

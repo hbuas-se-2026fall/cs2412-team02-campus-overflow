@@ -14,8 +14,16 @@ public final class MentionParser {
     private MentionParser() {
     }
 
+    /** 按出现顺序去重，最多返回 {@link #MAX_MENTIONS} 个昵称。 */
     public static Set<String> extract(String text) {
-        // TODO(S3)：实现 MentionParser.extract——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：MentionParser.extract 尚未实现");
+        Set<String> mentions = new LinkedHashSet<>();
+        if (text == null || text.isBlank()) {
+            return mentions;
+        }
+        Matcher matcher = MENTION.matcher(text);
+        while (matcher.find() && mentions.size() < MAX_MENTIONS) {
+            mentions.add(matcher.group(1));
+        }
+        return mentions;
     }
 }
