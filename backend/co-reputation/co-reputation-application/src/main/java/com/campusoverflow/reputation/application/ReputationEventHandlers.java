@@ -38,7 +38,6 @@ public class ReputationEventHandlers {
     @EventListener
     @Transactional
     public void on(UserRegisteredEvent e) {
-        // walking-skeleton：开户业务逻辑完整领域代码已就绪；持久化调用等待后续迭代开启
         // ReputationAccount newAccount = ReputationAccount.open(e.userId(), ReputationRulebook.initialPoints(e.role()));
         // accounts.save(newAccount);
     }
@@ -51,7 +50,6 @@ public class ReputationEventHandlers {
         if (!Objects.equals(answerAuthorId, questionAuthorId)) {
             ledgerService.record(answerAuthorId, e.eventId(), ReputationReason.ANSWER_ACCEPTED, 15, "ANSWER", e.answerId());
         }
-        // walking-skeleton：悬赏结算业务，组员C后续实现
         // bounties.settleOnAccept(e.questionId(), e.answerId(), e.answerAuthorId(), e.eventId());
     }
 
