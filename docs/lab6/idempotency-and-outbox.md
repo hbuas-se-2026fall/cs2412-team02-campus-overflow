@@ -16,7 +16,7 @@ mvn -pl co-reputation/co-reputation-domain -am test       -> 15/15 通过
 mvn -pl co-reputation/co-reputation-application -am test  -> 13/13 通过
 ```
 
-> Discovery 搜索/通知的 walking-skeleton 属于成员A/成员B 的并行分支（PR #22 与通知 PR），本分支不重复实现；下面的发件箱修复保证它们未合并期间也不会阻塞其他上下文。
+> 2026-12-01 已合入最新 develop（A 的搜索投影、D 的前端页面、汤婉莹的 reputation/UI）；本分支补齐通知领域 `MentionParser` / `Notification` 后，`co-discovery-domain` 的行走骨架测试也已通过。当前全量 `mvn test` 为 BUILD SUCCESS。
 
 ## 2. BUG 1：发件箱队头阻塞（head-of-line blocking）
 
