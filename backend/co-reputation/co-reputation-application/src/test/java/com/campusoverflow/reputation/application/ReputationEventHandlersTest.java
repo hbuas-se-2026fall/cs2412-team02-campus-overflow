@@ -16,9 +16,7 @@ import com.campusoverflow.reputation.domain.LedgerRepository;
 import com.campusoverflow.reputation.domain.ReputationAccountRepository;
 import com.campusoverflow.reputation.domain.ReputationReason;
 import com.campusoverflow.shared.security.Role;
-import java.time.Clock;
 import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,21 +45,28 @@ class ReputationEventHandlersTest {
 
     @BeforeEach
     void setUp() {
-        handlers = new ReputationEventHandlers(accounts, ledger, ledgerService, badges, bounties,
-                Clock.fixed(NOW, ZoneOffset.UTC));
+        handlers = new ReputationEventHandlers(accounts, ledger, ledgerService, badges, bounties);
     }
 
     @Test
-    void positiveVoteIsCappedAtDailyLimit() {
+    void votePassesRawDeltaAndTargetTypeToLedgerService() {
         VoteCastEvent event = new VoteCastEvent("vote-1", NOW, "ANSWER", 99L, 33L, 44L, 22L, 0, 1);
-        when(ledger.sumPositiveVoteDeltaSince(eq(33L), any())).thenReturn(195);
 
         handlers.on(event);
 
         ArgumentCaptor<Integer> delta = ArgumentCaptor.forClass(Integer.class);
         verify(ledgerService).record(eq(33L), eq("vote-1"), eq(ReputationReason.ANSWER_VOTE), delta.capture(),
                 eq("ANSWER"), eq(99L));
-        assertThat(delta.getValue()).isEqualTo(5);
+        assertThat(delta.getValue()).isEqualTo(10);
+    }
+
+    @Test
+    void questionVoteUsesQuestionVoteReason() {
+        VoteCastEvent event = new VoteCastEvent("vote-q", NOW, "QUESTION", 99L, 33L, 44L, 22L, 0, 1);
+
+        handlers.on(event);
+
+        verify(ledgerService).record(33L, "vote-q", ReputationReason.QUESTION_VOTE, 10, "QUESTION", 99L);
     }
 
     @Test

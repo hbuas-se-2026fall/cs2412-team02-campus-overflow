@@ -1,20 +1,41 @@
 import { useState } from 'react';
-import { Button, Layout, Menu, Typography } from 'antd';
+import { Badge, Button, Layout, Menu, Typography } from 'antd';
+import type { MenuProps } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useUnreadCount } from '@/features/notification/hooks/useNotifications';
 import { APP_NAME } from '@/shared/lib/app';
 
 const { Header, Sider, Content } = Layout;
-
-const MENU_ITEMS = [
-  { key: '/questions', label: '问题列表' },
-  { key: '/questions/new', label: '我要提问' },
-];
 
 export function AppShell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(false);
-  const selectedKey = pathname.startsWith('/questions/new') ? '/questions/new' : '/questions';
+  const unreadQuery = useUnreadCount();
+  const unread = unreadQuery.data ?? 0;
+
+  const selectedKey = pathname.startsWith('/search')
+    ? '/search'
+    : pathname.startsWith('/notifications')
+      ? '/notifications'
+      : pathname.startsWith('/questions/new')
+        ? '/questions/new'
+        : '/questions';
+
+  const menuItems: MenuProps['items'] = [
+    { key: '/questions', label: '问题列表' },
+    { key: '/search', label: '搜索问题' },
+    {
+      key: '/notifications',
+      label: (
+        <span>
+          通知中心
+          {unread > 0 ? <Badge count={unread} size="small" style={{ marginLeft: 8 }} /> : null}
+        </span>
+      ),
+    },
+    { key: '/questions/new', label: '我要提问' },
+  ];
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -39,7 +60,7 @@ export function AppShell() {
           <Menu
             mode="inline"
             selectedKeys={[selectedKey]}
-            items={MENU_ITEMS}
+            items={menuItems}
             style={{ height: '100%', borderInlineEnd: 0 }}
             onClick={({ key }) => navigate(key)}
           />

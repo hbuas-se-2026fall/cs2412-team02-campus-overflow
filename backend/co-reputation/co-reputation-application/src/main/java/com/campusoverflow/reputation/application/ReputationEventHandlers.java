@@ -12,10 +12,6 @@ import com.campusoverflow.reputation.domain.ReputationAccount;
 import com.campusoverflow.reputation.domain.ReputationAccountRepository;
 import com.campusoverflow.reputation.domain.ReputationReason;
 import com.campusoverflow.reputation.domain.ReputationRulebook;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,17 +28,15 @@ public class ReputationEventHandlers {
     private final ReputationLedgerService ledgerService;
     private final BadgeService badges;
     private final BountyService bounties;
-    private final Clock clock;
 
     public ReputationEventHandlers(ReputationAccountRepository accounts, LedgerRepository ledger,
                                    ReputationLedgerService ledgerService, BadgeService badges,
-                                   BountyService bounties, Clock clock) {
+                                   BountyService bounties) {
         this.accounts = accounts;
         this.ledger = ledger;
         this.ledgerService = ledgerService;
         this.badges = badges;
         this.bounties = bounties;
-        this.clock = clock;
     }
 
     @EventListener
@@ -76,17 +70,11 @@ public class ReputationEventHandlers {
         if (e.targetAuthorId() == e.voterId()) {
             return;
         }
-        int rawDelta = ReputationRulebook.voteDelta(e.oldValue(), e.newValue());
-        if (rawDelta == 0) {
+        int delta = ReputationRulebook.voteDelta(e.oldValue(), e.newValue());
+        if (delta == 0) {
             return;
         }
-        int delta = rawDelta;
-        if (rawDelta > 0) {
-            Instant since = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC)
-                    .atStartOfDay(ZoneOffset.UTC).toInstant();
-            int gainedToday = ledger.sumPositiveVoteDeltaSince(e.targetAuthorId(), since);
-            delta = ReputationRulebook.applyDailyCap(rawDelta, gainedToday);
-        }
+        // 每日上限统一由 ReputationLedgerService 对投票类正向增量执行，避免重复裁剪
         ReputationReason reason = "QUESTION".equalsIgnoreCase(e.targetType())
                 ? ReputationReason.QUESTION_VOTE
                 : ReputationReason.ANSWER_VOTE;

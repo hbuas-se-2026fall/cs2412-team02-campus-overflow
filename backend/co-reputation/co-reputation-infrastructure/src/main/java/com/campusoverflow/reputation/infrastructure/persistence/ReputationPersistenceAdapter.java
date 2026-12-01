@@ -14,7 +14,6 @@ import com.campusoverflow.reputation.domain.ReputationReason;
 import com.campusoverflow.shared.page.PageRequest;
 import com.campusoverflow.shared.page.PageResult;
 import java.time.Instant;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,18 +49,18 @@ public class ReputationPersistenceAdapter
     }
 
     @Override
-    public List<ReputationAccount> findAllByUserId(Collection<Long> userIds) {
+    public java.util.List<ReputationAccount> findAllByUserId(java.util.Collection<Long> userIds) {
         return accounts.findAllById(userIds).stream().map(ReputationPersistenceAdapter::toDomain).toList();
     }
 
     @Override
-    public List<ReputationAccount> topByReputation(int limit) {
+    public java.util.List<ReputationAccount> topByReputation(int limit) {
         return accounts.findTop(org.springframework.data.domain.PageRequest.of(0, limit)).stream()
                 .map(ReputationPersistenceAdapter::toDomain).toList();
     }
 
     @Override
-    public List<ReputationAccount> findAll() {
+    public java.util.List<ReputationAccount> findAll() {
         return accounts.findAll().stream().map(ReputationPersistenceAdapter::toDomain).toList();
     }
 
@@ -76,8 +75,13 @@ public class ReputationPersistenceAdapter
     }
 
     private static ReputationAccount toDomain(AccountJpaEntity e) {
-        return ReputationAccount.reconstitute(e.getUserId(), e.getReputation(), e.getAvailablePoints(),
-                e.getFrozenPoints(), e.getVersion());
+        return ReputationAccount.reconstitute(
+                e.getUserId(),
+                e.getReputation(),
+                e.getAvailablePoints(),
+                e.getFrozenPoints(),
+                (int) e.getVersion()
+        );
     }
 
     // ---------------- LedgerRepository ----------------

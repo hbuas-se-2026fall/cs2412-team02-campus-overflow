@@ -31,8 +31,8 @@ public class BadgeService {
         if (badges.has(userId, type)) {
             return;
         }
-        Instant now = clock.instant();
-        badges.award(new BadgeAward(userId, type, now));
-        events.publish(new BadgeAwardedEvent(EventIds.next(), now, userId, type.name(), type.displayName()));
+        Instant awardedAt = clock.instant();
+        badges.award(new BadgeAward(userId, type, awardedAt));
+        events.publish(new BadgeAwardedEvent(EventIds.next(), awardedAt, userId, type.name(), type.displayName()));
     }
 }

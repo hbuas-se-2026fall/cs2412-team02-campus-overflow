@@ -6,30 +6,32 @@ import java.util.Set;
 /** 徽章授予规则（纯函数，易于测试与扩展）。 */
 public final class BadgePolicy {
 
+    public static final int HELPER_ACCEPTED_THRESHOLD = 10;
+    public static final int REPUTATION_100_THRESHOLD = 100;
+    public static final int REPUTATION_1000_THRESHOLD = 1000;
+
     private BadgePolicy() {
     }
 
-    /** 采纳数徽章：1 个 → 初露锋芒；10 个 → 解惑达人。 */
     public static Set<BadgeType> forAcceptedCount(long acceptedCount) {
-        Set<BadgeType> result = EnumSet.noneOf(BadgeType.class);
+        Set<BadgeType> badges = EnumSet.noneOf(BadgeType.class);
         if (acceptedCount >= 1) {
-            result.add(BadgeType.FIRST_ACCEPTED);
+            badges.add(BadgeType.FIRST_ACCEPTED);
         }
-        if (acceptedCount >= 10) {
-            result.add(BadgeType.HELPER_10);
+        if (acceptedCount >= HELPER_ACCEPTED_THRESHOLD) {
+            badges.add(BadgeType.HELPER_10);
         }
-        return result;
+        return badges;
     }
 
-    /** 声誉徽章：100 → 小有名气；1000 → 德高望重；同时达成时全部返回。 */
     public static Set<BadgeType> forReputation(int reputation) {
-        Set<BadgeType> result = EnumSet.noneOf(BadgeType.class);
-        if (reputation >= 100) {
-            result.add(BadgeType.REPUTATION_100);
+        Set<BadgeType> badges = EnumSet.noneOf(BadgeType.class);
+        if (reputation >= REPUTATION_100_THRESHOLD) {
+            badges.add(BadgeType.REPUTATION_100);
         }
-        if (reputation >= 1000) {
-            result.add(BadgeType.REPUTATION_1000);
+        if (reputation >= REPUTATION_1000_THRESHOLD) {
+            badges.add(BadgeType.REPUTATION_1000);
         }
-        return result;
+        return badges;
     }
 }

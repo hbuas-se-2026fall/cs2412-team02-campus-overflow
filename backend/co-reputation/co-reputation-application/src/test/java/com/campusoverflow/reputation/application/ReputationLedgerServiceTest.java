@@ -78,6 +78,24 @@ class ReputationLedgerServiceTest {
     }
 
     @Test
+    void positiveVoteIsCappedByDailyLimit() {
+        ReputationAccount account = ReputationAccount.reconstitute(7L, 0, 0, 0, 0);
+        when(ledger.exists("vote-1", 7L, ReputationReason.ANSWER_VOTE)).thenReturn(false);
+        when(ledger.sumPositiveVoteDeltaSince(eq(7L), any())).thenReturn(195);
+        when(accounts.findByUserId(7L)).thenReturn(Optional.of(account));
+        when(accounts.save(any())).thenReturn(account);
+
+        boolean recorded = service.record(7L, "vote-1", ReputationReason.ANSWER_VOTE, 10, "ANSWER", 3L);
+
+        assertThat(recorded).isTrue();
+        assertThat(account.reputation()).isEqualTo(5);
+        org.mockito.ArgumentCaptor<com.campusoverflow.reputation.domain.LedgerEntry> entry =
+                org.mockito.ArgumentCaptor.forClass(com.campusoverflow.reputation.domain.LedgerEntry.class);
+        verify(ledger).append(entry.capture());
+        assertThat(entry.getValue().delta()).isEqualTo(5);
+    }
+
+    @Test
     void zeroDeltaIsNotWrittenToLedger() {
         boolean recorded = service.record(7L, "evt-0", ReputationReason.ANSWER_ACCEPTED, 0, "ANSWER", 3L);
 
