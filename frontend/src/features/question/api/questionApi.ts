@@ -12,7 +12,7 @@ import { createSeedQuestions, findCourse } from './mockQuestions';
 /** 默认走 mock；在 .env.local 写 VITE_USE_MOCK=false 即切真实后端 */
 const USE_MOCK = (import.meta.env.VITE_USE_MOCK ?? 'true') !== 'false';
 
-const STORAGE_KEY = 'campusoverflow.lab5.questions';
+const STORAGE_KEY = 'campusoverflow.lab6.questions';
 const CURRENT_AUTHOR = { id: 1, displayName: '我（演示账号）', role: 'STUDENT', verified: false };
 
 export interface QuestionListQuery {

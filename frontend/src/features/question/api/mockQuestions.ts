@@ -1,4 +1,10 @@
-import type { AnswerView, Author, CourseRef, QuestionDetail } from '@/api/contracts';
+import type { AnswerView, Author, CommentView, CourseRef, QuestionDetail } from '@/api/contracts';
+
+interface SeedComment {
+  author: Author;
+  body: string;
+  daysAgo: number;
+}
 
 interface SeedAnswer {
   author: Author;
@@ -7,6 +13,7 @@ interface SeedAnswer {
   accepted?: boolean;
   endorsedBy?: Author;
   daysAgo: number;
+  comments?: SeedComment[];
 }
 
 interface SeedQuestion {
@@ -20,6 +27,7 @@ interface SeedQuestion {
   viewCount: number;
   daysAgo: number;
   answers: SeedAnswer[];
+  comments?: SeedComment[];
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -50,21 +58,36 @@ function isoBefore(days: number): string {
   return new Date(Date.now() - days * DAY).toISOString();
 }
 
-function toAnswers(questionId: number, seeds: SeedAnswer[]): AnswerView[] {
+function toComments(seedId: number, seeds: SeedComment[] | undefined): CommentView[] {
+  if (seeds === undefined) {
+    return [];
+  }
   return seeds.map((seed, index) => ({
-    id: questionId * 10 + index + 1,
-    body: seed.body,
-    bodyHtml: '',
+    id: seedId * 100 + index + 1,
     author: seed.author,
-    score: seed.score,
-    accepted: seed.accepted ?? false,
-    endorsedBy: seed.endorsedBy,
-    myVote: 0,
-    canEdit: false,
+    body: seed.body,
     createdAt: isoBefore(seed.daysAgo),
-    updatedAt: isoBefore(seed.daysAgo),
-    comments: [],
   }));
+}
+
+function toAnswers(questionId: number, seeds: SeedAnswer[]): AnswerView[] {
+  return seeds.map((seed, index) => {
+    const answerId = questionId * 10 + index + 1;
+    return {
+      id: answerId,
+      body: seed.body,
+      bodyHtml: '',
+      author: seed.author,
+      score: seed.score,
+      accepted: seed.accepted ?? false,
+      endorsedBy: seed.endorsedBy,
+      myVote: 0,
+      canEdit: false,
+      createdAt: isoBefore(seed.daysAgo),
+      updatedAt: isoBefore(seed.daysAgo),
+      comments: toComments(answerId, seed.comments),
+    };
+  });
 }
 
 const SEEDS: SeedQuestion[] = [
@@ -72,7 +95,7 @@ const SEEDS: SeedQuestion[] = [
     id: 1,
     title: 'Spring Boot 启动时报 Flyway 校验和失败，如何回滚到上一次迁移？',
     body: '本地把 V3 迁移脚本改了一个字段名，重启后 Flyway 报 checksum mismatch，直接失败退出。\n请问正确的处理姿势是什么？能不能只回滚本地库？',
-    tags: ['spring-boot', 'flyway', '数据库迁移'],
+    tags: ['spring-boot', 'flyway', '数据库迁移', '后端', '数据库'],
     courseId: 1,
     author: LIN_YIZHOU,
     score: 18,
@@ -94,6 +117,18 @@ const SEEDS: SeedQuestion[] = [
         daysAgo: 1,
       },
     ],
+    comments: [
+      {
+        author: LIU_HAORAN,
+        body: '@赵敏 那本地库已经脏了怎么办，repair 之后还要手动补数据吗？',
+        daysAgo: 1,
+      },
+      {
+        author: ZHAO_MIN,
+        body: '@刘浩然 不用手动补，写个 V4 补偿迁移就够了，别直接改库。',
+        daysAgo: 1,
+      },
+    ],
   },
   {
     id: 2,
@@ -112,6 +147,13 @@ const SEEDS: SeedQuestion[] = [
         score: 20,
         accepted: true,
         daysAgo: 3,
+        comments: [
+          {
+            author: WANG_XINYI,
+            body: '@赵敏 懂了，我把请求从 useEffect 挪到 useMutation 里了。',
+            daysAgo: 2,
+          },
+        ],
       },
     ],
   },
@@ -191,14 +233,7 @@ const SEEDS: SeedQuestion[] = [
     score: 7,
     viewCount: 143,
     daysAgo: 9,
-    answers: [
-      {
-        author: LIN_YIZHOU,
-        body: '用自定义 validator，拿到 value 数组判断长度，不满足就 Promise.reject 一个新 Error，气泡里就会显示你写的文案。',
-        score: 6,
-        daysAgo: 8,
-      },
-    ],
+    answers: [],
   },
   {
     id: 7,
@@ -251,15 +286,7 @@ const SEEDS: SeedQuestion[] = [
     score: 22,
     viewCount: 421,
     daysAgo: 15,
-    answers: [
-      {
-        author: ZHAO_MIN,
-        body: '最常见的几类：字段上做函数运算或隐式类型转换、前导通配符 like、联合索引不满足最左前缀、or 连接了无索引字段、范围查询之后的列失效。',
-        score: 19,
-        accepted: true,
-        daysAgo: 14,
-      },
-    ],
+    answers: [],
   },
   {
     id: 10,
@@ -302,7 +329,7 @@ export function createSeedQuestions(): QuestionDetail[] {
       createdAt: isoBefore(seed.daysAgo),
       updatedAt: isoBefore(seed.daysAgo),
       permissions: { canEdit: false, canDelete: false, canAccept: false, canManage: false },
-      comments: [],
+      comments: toComments(seed.id, seed.comments),
       answers,
     };
   });

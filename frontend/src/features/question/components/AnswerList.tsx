@@ -1,5 +1,6 @@
 import { List, Space, Tag, Typography } from 'antd';
 import type { AnswerView } from '@/api/contracts';
+import { CommentList } from './CommentList';
 import { formatDateTime } from '@/shared/lib/datetime';
 
 export interface AnswerListProps {
@@ -22,12 +23,13 @@ export function AnswerList({ answers }: AnswerListProps) {
               <Typography.Text strong>{answer.author.displayName}</Typography.Text>
               <Tag color="gold">得分 {answer.score}</Tag>
               {answer.accepted ? <Tag color="green">已采纳</Tag> : null}
-              {answer.endorsedBy === undefined ? null : <Tag color="blue">助教认可</Tag>}
+              {answer.endorsedBy === undefined ? null : <Tag color="blue">教师认证</Tag>}
               <Typography.Text type="secondary">{formatDateTime(answer.createdAt)}</Typography.Text>
             </Space>
             <Typography.Paragraph style={{ marginBottom: 0, whiteSpace: 'pre-wrap' }}>
               {answer.body}
             </Typography.Paragraph>
+            <CommentList comments={answer.comments} emptyText="这条回答还没有评论" />
           </Space>
         </List.Item>
       )}

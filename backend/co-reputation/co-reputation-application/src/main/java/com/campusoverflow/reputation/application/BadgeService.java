@@ -1,18 +1,38 @@
 package com.campusoverflow.reputation.application;
 
+import com.campusoverflow.reputation.api.event.BadgeAwardedEvent;
+import com.campusoverflow.reputation.domain.BadgeAward;
+import com.campusoverflow.reputation.domain.BadgeRepository;
 import com.campusoverflow.reputation.domain.BadgeType;
+import com.campusoverflow.shared.event.EventIds;
+import com.campusoverflow.shared.event.IntegrationEventPublisher;
+import java.time.Clock;
+import java.time.Instant;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * walking‑skeleton：徽章完整业务逻辑归属组员D，Sprint‑3实现
- */
+/** 徽章授予（幂等：已拥有则忽略）。 */
 @Service
 public class BadgeService {
 
+    private final BadgeRepository badges;
+    private final IntegrationEventPublisher events;
+    private final Clock clock;
+
+    public BadgeService(BadgeRepository badges, IntegrationEventPublisher events, Clock clock) {
+        this.badges = badges;
+        this.events = events;
+        this.clock = clock;
+    }
+
     @Transactional(propagation = Propagation.MANDATORY)
     public void grant(long userId, BadgeType type) {
-        // walking‑skeleton：徽章授予业务逻辑，组员D后续实现
+        if (badges.has(userId, type)) {
+            return;
+        }
+        Instant awardedAt = clock.instant();
+        badges.award(new BadgeAward(userId, type, awardedAt));
+        events.publish(new BadgeAwardedEvent(EventIds.next(), awardedAt, userId, type.name(), type.displayName()));
     }
 }
