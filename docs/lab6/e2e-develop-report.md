@@ -97,6 +97,18 @@ rep_ledger: 3 条（每次采纳 1 条，未被重放放大）
 - 根因：`frontend/vite.config.ts` 里 `proxy['/api'].target` 写成 `http://localhost:8081`，与注释、后端默认端口、compose 都不一致。
 - 修复：改为 `http://localhost:8080`，与 `deploy/nginx.conf`（`proxy_pass http://backend:8080`）保持同源语义。
 
+### 5.3 【阻塞】`deploy/backend.Dockerfile` 拷贝了不存在的 jar
+
+- 现象：`docker compose -f deploy/docker-compose.yml up -d --build` 在 `backend` 镜像阶段失败。
+- 根因：`co-bootstrap/pom.xml` 设置了 `finalName=campus-overflow`，构建产物是 `co-bootstrap/target/campus-overflow.jar`；
+  Dockerfile 写的是 `COPY --from=build /src/co-bootstrap/target/co-bootstrap-*.jar app.jar`，通配符匹配不到任何文件。
+- 修复：改为 `campus-overflow.jar`；同时先复制各模块 POM 再 `dependency:go-offline`，让依赖层可缓存。
+
+### 5.4 前端镜像忽略 pnpm 锁文件
+
+- 现象：`frontend.Dockerfile` 用 `npm install`，仓库只有 `pnpm-lock.yaml`，容器内依赖版本与本地/CI 不一致，`docker compose build web` 结果不可复现。
+- 修复：`corepack enable` + `pnpm install --frozen-lockfile` + `pnpm build`，与 CI 保持一致。
+
 ## 6. 回归验证
 
 ```text
@@ -109,7 +121,9 @@ pnpm build             -> built in 12.52s
 ## 7. 结论
 
 develop 当前版本可以完成 Sprint3 端到端演示：提问 → 回答 → 采纳 → 声誉/徽章结算 → 搜索命中 → 相关问题 → 通知中心已读闭环，
-事件发件箱无积压。修复 5.1 / 5.2 后，前端与后端在本地和 compose 环境下路径一致，无需再改配置。
+事件发件箱无积压。修复 5.1～5.4 后，前端与后端在本地和 compose 环境下路径一致、镜像可正常构建。
+
+修复已提交 PR #31（`fix/lab6-e2e-notification-proxy`），CI：backend / 前端构建 全绿。
 
 遗留（非阻塞）：
 - 前端产物 1.17 MB，Vite 提示 chunk > 500 kB，可留到实验七做代码分割。
