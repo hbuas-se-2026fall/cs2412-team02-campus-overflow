@@ -40,6 +40,9 @@ class QuestionTest {
         void titleMustBeBetween10And150Chars() {
             assertThatThrownBy(() -> new Title("太短了")).isInstanceOf(BusinessRuleException.class)
                     .hasMessageContaining("标题");
+            assertThat(new Title("标".repeat(150)).value()).hasSize(150);
+            assertThatThrownBy(() -> new Title("标".repeat(151))).isInstanceOf(BusinessRuleException.class)
+                    .hasMessageContaining("标题");
         }
 
         @Test
@@ -59,6 +62,18 @@ class QuestionTest {
         void rejectsIllegalTagCharacters() {
             assertThatThrownBy(() -> new TagName("<script>")).isInstanceOf(BusinessRuleException.class);
             assertThat(new TagName("C++").value()).isEqualTo("c++");
+        }
+
+        @Test
+        void tagsRejectNullCollection() {
+            assertThatThrownBy(() -> Tags.of(null)).isInstanceOfSatisfying(BusinessRuleException.class,
+                    ex -> assertThat(ex.code()).isEqualTo("QA-1005"));
+        }
+
+        @Test
+        void tagNameRejectsNull() {
+            assertThatThrownBy(() -> new TagName(null)).isInstanceOfSatisfying(BusinessRuleException.class,
+                    ex -> assertThat(ex.code()).isEqualTo("QA-1004"));
         }
     }
 
@@ -93,11 +108,12 @@ class QuestionTest {
         @Test
         void answerMustBelongToQuestion() {
             Question q = persistedQuestion();
-            Question another = persistedQuestion();
             Answer foreign = Answer.reconstitute(60L, 999L, 3, MarkdownBody.ofAnswer("这是别的问题下面的回答内容"), 0,
                     null, NOW, NOW, null, 0);
-            assertThatThrownBy(() -> q.accept(foreign, ASKER, false)).isInstanceOf(BusinessRuleException.class);
-            assertThat(another.acceptedAnswerId()).isNull();
+            assertThatThrownBy(() -> q.accept(foreign, ASKER, false))
+                    .isInstanceOfSatisfying(BusinessRuleException.class,
+                            ex -> assertThat(ex.code()).isEqualTo("QA-2003"));
+            assertThat(q.acceptedAnswerId()).isNull();
         }
 
         @Test
