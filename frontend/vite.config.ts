@@ -3,7 +3,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // - @/ 指向 src/
-// - 开发期把 /api 代理到后端 8081，保证 Cookie 会话与 CSRF 双提交同源
+// - 开发期把 /api 代理到后端 8080（与 deploy/docker-compose.yml、后端 server.port 默认值一致），
+//   保证 Cookie 会话与 CSRF 双提交同源
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -16,7 +17,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:8081',
+        target: 'http://localhost:8080',
         changeOrigin: true,
       },
     },
