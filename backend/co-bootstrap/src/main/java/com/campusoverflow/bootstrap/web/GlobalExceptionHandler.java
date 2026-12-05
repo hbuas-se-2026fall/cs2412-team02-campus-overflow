@@ -28,7 +28,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(DomainException.class)
     public ResponseEntity<ProblemDetail> domain(DomainException ex) {
@@ -57,7 +57,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ProblemDetail> integrity(DataIntegrityViolationException ex) {
-        log.info("数据完整性冲突: {}", ex.getMostSpecificCause().getMessage());
+        LOG.info("数据完整性冲突: {}", ex.getMostSpecificCause().getMessage());
         return problem(HttpStatus.CONFLICT, "SYS-409-DUPLICATE", "操作冲突（可能是重复提交），请刷新后重试");
     }
 
@@ -68,7 +68,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> unexpected(Exception ex) {
-        log.error("未处理的异常", ex);
+        LOG.error("未处理的异常", ex);
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "SYS-500", "服务器开小差了，请稍后重试");
     }
 
