@@ -10,11 +10,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** 定时任务：悬赏到期处理；声誉对账（FF-8，结果以指标 co_reputation_mismatches 暴露给 Prometheus 告警）。 */
+/**
+ * 定时任务：悬赏到期处理；声誉对账（FF-8，结果以指标 co_reputation_mismatches 暴露给 Prometheus 告警）。
+ */
 @Component
 public class ReputationJobs {
 
-    private static final Logger log = LoggerFactory.getLogger(ReputationJobs.class);
+    private static final Logger LOG = LoggerFactory.getLogger(ReputationJobs.class);
 
     private final BountyService bounties;
     private final ReconciliationService reconciliation;
@@ -30,7 +32,7 @@ public class ReputationJobs {
     public void expireBounties() {
         int n = bounties.expireDue();
         if (n > 0) {
-            log.info("已关闭 {} 个到期悬赏并退回积分", n);
+            LOG.info("已关闭 {} 个到期悬赏并退回积分", n);
         }
     }
 
@@ -39,9 +41,9 @@ public class ReputationJobs {
         List<ReconciliationService.Mismatch> result = reconciliation.reconcile();
         mismatches.set(result.size());
         if (result.isEmpty()) {
-            log.info("声誉对账通过：余额与流水一致");
+            LOG.info("声誉对账通过：余额与流水一致");
         } else {
-            log.error("声誉对账发现 {} 个不一致账户: {}", result.size(), result);
+            LOG.error("声誉对账发现 {} 个不一致账户: {}", result.size(), result);
         }
     }
 }

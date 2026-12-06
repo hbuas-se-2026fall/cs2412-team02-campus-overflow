@@ -23,7 +23,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Component
 public class RedisQuestionListCache implements QuestionListCache {
 
-    private static final Logger log = LoggerFactory.getLogger(RedisQuestionListCache.class);
+    private static final Logger LOG = LoggerFactory.getLogger(RedisQuestionListCache.class);
     private static final String GEN_KEY = "qa:list:gen";
     private static final TypeReference<PageResult<QuestionSummaryView>> TYPE = new TypeReference<>() {
     };
@@ -42,7 +42,7 @@ public class RedisQuestionListCache implements QuestionListCache {
             String json = redis.opsForValue().get(key(courseId, page));
             return json == null ? Optional.empty() : Optional.of(mapper.readValue(json, TYPE));
         } catch (Exception e) {
-            log.debug("列表缓存读取失败，回源数据库: {}", e.getMessage());
+            LOG.debug("列表缓存读取失败，回源数据库: {}", e.getMessage());
             return Optional.empty();
         }
     }
@@ -53,7 +53,7 @@ public class RedisQuestionListCache implements QuestionListCache {
             Duration ttl = Duration.ofSeconds(60 + ThreadLocalRandom.current().nextInt(15)); // TTL 抖动防雪崩
             redis.opsForValue().set(key(courseId, page), mapper.writeValueAsString(value), ttl);
         } catch (Exception e) {
-            log.debug("列表缓存写入失败: {}", e.getMessage());
+            LOG.debug("列表缓存写入失败: {}", e.getMessage());
         }
     }
 
@@ -63,7 +63,7 @@ public class RedisQuestionListCache implements QuestionListCache {
             try {
                 redis.opsForValue().increment(GEN_KEY);
             } catch (RuntimeException e) {
-                log.warn("列表缓存失效失败（最多 75 秒后自然过期）: {}", e.getMessage());
+                LOG.warn("列表缓存失效失败（最多 75 秒后自然过期）: {}", e.getMessage());
             }
         };
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
