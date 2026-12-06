@@ -1,10 +1,19 @@
-# CampusOverflow 持续集成流水线
+# CampusOverflow 持续集成 / 持续交付流水线
+# 凭证配置见桌面产物目录中的《实验八部署流程说明.md》。
+# 仓库 Variables：DEPLOY_ENABLED=true 后，push 到 develop 自动执行部署与冒烟测试。
+# 仓库 Secrets：DEPLOY_HOST、DEPLOY_USER、DEPLOY_SSH_KEY、MYSQL_PASSWORD、
+#              MYSQL_ROOT_PASSWORD、CO_FIELD_KEY、GRAFANA_PASSWORD。
 name: CI
+
 on:
   push:
     branches: [main, develop, "sprint/**"]
   pull_request:
     branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   backend:
@@ -29,6 +38,7 @@ jobs:
         run: mvn -B -f backend/pom.xml verify -DskipITs -Darchitecture.skip=true
 
       - name: 集成测试
+        if: github.event_name == 'push'
         continue-on-error: true
         run: mvn -B -f backend/pom.xml verify -Dsurefire.skip=true -Darchitecture.skip=true
 
@@ -93,15 +103,144 @@ jobs:
         run: npm run build
 
   images:
-    name: 容器镜像构建
+    name: 镜像构建与推送
     runs-on: ubuntu-latest
     needs: [backend, frontend]
     if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
 
-      - name: 构建后端镜像
-        run: docker build -f deploy/backend.Dockerfile -t campus-overflow-backend:${{ github.sha }} .
+      - name: 配置 Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: 构建前端镜像
-        run: docker build -f deploy/frontend.Dockerfile -t campus-overflow-web:${{ github.sha }} .
+      - name: 登录 GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 构建并推送后端镜像
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/backend.Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}/backend:sha-${{ github.sha }}
+            ghcr.io/${{ github.repository }}/backend:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: 构建并推送前端镜像
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/frontend.Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}/web:sha-${{ github.sha }}
+            ghcr.io/${{ github.repository }}/web:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: 远程部署与冒烟测试
+    runs-on: ubuntu-latest
+    needs: [images]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.DEPLOY_ENABLED == 'true'
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/campus-overflow' }}
+      MYSQL_HOST: ${{ vars.MYSQL_HOST || 'mysql' }}
+      MYSQL_PORT: ${{ vars.MYSQL_PORT || '3306' }}
+      MYSQL_DATABASE: ${{ vars.MYSQL_DATABASE || 'campus_overflow' }}
+      MYSQL_USER: ${{ vars.MYSQL_USER || 'campus' }}
+      MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+      MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+      REDIS_HOST: ${{ vars.REDIS_HOST || 'redis' }}
+      REDIS_PORT: ${{ vars.REDIS_PORT || '6379' }}
+      BACKEND_URL: ${{ vars.BACKEND_URL || 'http://app:8080' }}
+      BACKEND_PORT: ${{ vars.BACKEND_PORT || '8080' }}
+      CO_FIELD_KEY: ${{ secrets.CO_FIELD_KEY }}
+      GRAFANA_PASSWORD: ${{ secrets.GRAFANA_PASSWORD }}
+      IMAGE_TAG: sha-${{ github.sha }}
+      GHCR_USER: ${{ github.actor }}
+      GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: 准备 SSH 私钥
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H -p "$DEPLOY_PORT" "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+      - name: 拉取镜像并重启服务
+        run: |
+          ssh -p "$DEPLOY_PORT" -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" bash -s <<EOF
+          set -eo pipefail
+          echo '== 进入部署目录 =='
+          cd \"$DEPLOY_PATH\"
+          echo '== 切换到本次提交 =='
+          git fetch origin develop
+          git checkout -f "$GITHUB_SHA"
+          echo '== 写入统一环境变量 =='
+          cat > .env <<ENVEOF
+          MYSQL_HOST=$MYSQL_HOST
+          MYSQL_PORT=$MYSQL_PORT
+          MYSQL_DATABASE=$MYSQL_DATABASE
+          MYSQL_USER=$MYSQL_USER
+          MYSQL_PASSWORD=$MYSQL_PASSWORD
+          MYSQL_ROOT_PASSWORD=$MYSQL_ROOT_PASSWORD
+          REDIS_HOST=$REDIS_HOST
+          REDIS_PORT=$REDIS_PORT
+          BACKEND_URL=$BACKEND_URL
+          BACKEND_PORT=$BACKEND_PORT
+          CO_FIELD_KEY=$CO_FIELD_KEY
+          GRAFANA_PASSWORD=$GRAFANA_PASSWORD
+          IMAGE_TAG=$IMAGE_TAG
+          BACKEND_IMAGE=ghcr.io/${{ github.repository }}/backend:$IMAGE_TAG
+          WEB_IMAGE=ghcr.io/${{ github.repository }}/web:$IMAGE_TAG
+          ENVEOF
+          echo '== 登录 GHCR =='
+          printf '%s' \"$GHCR_TOKEN\" | docker login ghcr.io -u \"$GHCR_USER\" --password-stdin
+          echo '== 校验编排配置 =='
+          docker compose -f deploy/docker-compose.yml config --quiet
+          echo '== 拉取镜像 =='
+          docker compose -f deploy/docker-compose.yml pull
+          echo '== 启动服务 =='
+          docker compose -f deploy/docker-compose.yml up -d --remove-orphans
+          docker compose -f deploy/docker-compose.yml ps
+          EOF
+
+      - name: 冒烟测试
+        env:
+          SMOKE_URL: ${{ vars.SMOKE_URL || format('http://{0}/actuator/health', secrets.DEPLOY_HOST) }}
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "$SMOKE_URL" | grep -q '"status":"UP"'; then
+              echo "冒烟测试通过：$SMOKE_URL"
+              exit 0
+            fi
+            echo "等待服务就绪 ($i/30)..."
+            sleep 5
+          done
+          echo "冒烟测试失败：$SMOKE_URL"
+          exit 1
+
+      - name: 失败时收集容器日志
+        if: failure()
+        run: |
+          ssh -p "$DEPLOY_PORT" -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd '$DEPLOY_PATH' && docker compose -f deploy/docker-compose.yml logs --tail=200" || true
+
+      - name: 清理 SSH 私钥
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
