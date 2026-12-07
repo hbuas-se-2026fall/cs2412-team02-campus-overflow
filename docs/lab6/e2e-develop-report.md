@@ -4,6 +4,8 @@
 - 日期：2026-12-03
 - 环境：Windows 11 / JDK 21 Temurin / Node 20 + pnpm 9.15 / **Docker Desktop 4.101.0（Engine 29.10.1，Compose v5.8.1）**
 
+> 2026-12-07 部署统一调整：后端服务名 `backend` → `app`，前端网关 `web` → `nginx`，容器名 `co-app` / `co-nginx`；环境变量统一见 `deploy/.env.example`。以下记录保留调整前的实测输出。
+
 ## 1. docker compose 启动
 
 ```bash

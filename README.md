@@ -8,18 +8,32 @@
 ## 1. 五分钟跑起来
 
 ```bash
-# 1) 起中间件（需要 Docker）
+# 1) 一键起完整环境（app + nginx + MySQL + Redis）
+docker compose -f deploy/docker-compose.yml up -d --build
+#    前端入口 http://localhost，后端 http://localhost:8080
+
+# 2) 只起中间件、在宿主机跑后端/前端时：
 docker compose -f deploy/docker-compose.yml up -d mysql redis
 
-# 2) 编译并跑测试（第一次会红，这是预期的）
+# 3) 编译并跑测试（第一次会红，这是预期的）
 cd backend && mvn clean test
 
-# 3) 启动后端（dev profile，不要加 demo，因为演示数据依赖尚未实现的业务代码）
+# 4) 启动后端（dev profile，不要加 demo，因为演示数据依赖尚未实现的业务代码）
 mvn spring-boot:run -pl co-bootstrap -Dspring-boot.run.profiles=dev
 
-# 4) 启动前端
+# 5) 启动前端
 cd ../frontend && npm install && npm run dev      # http://localhost:5173
 ```
+
+### 部署统一约定
+
+| 项目 | 值 | 说明 |
+|---|---|---|
+| 后端服务名 | `app` | compose 内 `nginx` 通过 `http://app:8080` 反代 |
+| 前端网关服务名 | `nginx` | 对外 80，静态资源 + `/api` 反向代理 |
+| 后端端口 | `8080` | `SERVER_PORT=8080` |
+| MySQL / Redis 端口 | `3306` / `6379` | `DB_PORT` / `REDIS_PORT` |
+| 环境变量 | `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` `REDIS_HOST` `REDIS_PORT` `BACKEND_URL` `SERVER_PORT` | 完整示例见 `deploy/.env.example`，后端 `application.yml`、compose、Vite 开发代理共用同一套命名 |
 
 接口文档：http://localhost:8080/swagger-ui.html
 

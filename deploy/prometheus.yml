@@ -5,7 +5,7 @@ scrape_configs:
   - job_name: campus-overflow
     metrics_path: /actuator/prometheus
     static_configs:
-      - targets: ["backend:8080"]
+      - targets: ["app:8080"]
 # 建议在 Grafana 中关注的自定义指标：
 #   co_outbox_backlog        发件箱积压（>100 持续 5 分钟应告警）
 #   co_outbox_dead_letters   死信事件数（>0 即需人工介入）
