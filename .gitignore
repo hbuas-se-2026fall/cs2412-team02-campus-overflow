@@ -9,3 +9,6 @@ dist/
 .env
 .env.local
 backend/.sonar/
+deploy/.env
+deploy/.env.*
+!deploy/.env.example
