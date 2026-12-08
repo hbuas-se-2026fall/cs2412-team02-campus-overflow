@@ -6,9 +6,9 @@ spring:
   profiles:
     default: dev
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:campus_overflow}?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_0900_ai_ci&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true&useSSL=false
-    username: ${DB_USER:campus}
-    password: ${DB_PASSWORD:campus_dev_pwd}
+    url: jdbc:mysql://${MYSQL_HOST:${DB_HOST:localhost}}:${MYSQL_PORT:${DB_PORT:3306}}/${MYSQL_DATABASE:${DB_NAME:campus_overflow}}?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_0900_ai_ci&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${MYSQL_USER:${DB_USER:campus}}
+    password: ${MYSQL_PASSWORD:${DB_PASSWORD:campus_dev_pwd}}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:20}
       pool-name: co-pool
