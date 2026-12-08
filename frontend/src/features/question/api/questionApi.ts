@@ -1,4 +1,6 @@
 import type {
+  AnswerView,
+  CommentView,
   CreateQuestionRequest,
   CreatedResponse,
   Page,
@@ -189,5 +191,127 @@ export async function createQuestion(input: CreateQuestionRequest): Promise<Crea
     return { id: created.id };
   }
   const res = await api.post<CreatedResponse>('/v1/questions', input);
+  return res.data;
+}
+
+export async function castVote(
+  targetType: 'QUESTION' | 'ANSWER',
+  targetId: number,
+  value: number,
+): Promise<void> {
+  if (USE_MOCK) {
+    await delay(120);
+    const items = load();
+    save(
+      items.map((question) => {
+        if (targetType === 'QUESTION' && question.id === targetId) {
+          return { ...question, score: question.score + (value - question.myVote), myVote: value };
+        }
+        const answers = question.answers.map((answer) => {
+          if (targetType !== 'ANSWER' || answer.id !== targetId) return answer;
+          return { ...answer, score: answer.score + (value - answer.myVote), myVote: value };
+        });
+        return { ...question, answers };
+      }),
+    );
+    return;
+  }
+  await api.put('/v1/votes', { targetType, targetId, value });
+}
+
+export async function submitAnswer(questionId: number, body: string): Promise<{ id: number }> {
+  if (USE_MOCK) {
+    await delay(200);
+    const items = load();
+    const target = items.find((question) => question.id === questionId);
+    if (target === undefined) throw new Error('问题不存在或已被删除');
+    const nextId = items.reduce(
+      (max, question) => Math.max(max, ...question.answers.map((answer) => answer.id), max),
+      0,
+    ) + 1;
+    const now = new Date().toISOString();
+    const answer: AnswerView = {
+      id: nextId,
+      body,
+      bodyHtml: '',
+      author: CURRENT_AUTHOR,
+      score: 0,
+      accepted: false,
+      myVote: 0,
+      canEdit: true,
+      createdAt: now,
+      updatedAt: now,
+      comments: [],
+    };
+    save(
+      items.map((question) =>
+        question.id === questionId ? { ...question, answers: [...question.answers, answer] } : question,
+      ),
+    );
+    return { id: nextId };
+  }
+  const res = await api.post<{ id: number }>(`/v1/questions/${questionId}/answers`, { body });
+  return res.data;
+}
+
+export async function acceptAnswer(questionId: number, answerId: number): Promise<void> {
+  if (USE_MOCK) {
+    await delay(160);
+    const items = load();
+    save(
+      items.map((question) =>
+        question.id === questionId
+          ? {
+              ...question,
+              acceptedAnswerId: answerId,
+              answers: question.answers.map((answer) => ({
+                ...answer,
+                accepted: answer.id === answerId,
+              })),
+            }
+          : question,
+      ),
+    );
+    return;
+  }
+  await api.put(`/v1/questions/${questionId}/accepted-answer`, { answerId });
+}
+
+export async function postComment(
+  targetType: 'QUESTION' | 'ANSWER',
+  targetId: number,
+  body: string,
+  questionId: number,
+): Promise<{ id: number }> {
+  if (USE_MOCK) {
+    await delay(160);
+    const items = load();
+    const commentId = items.reduce(
+      (max, question) => Math.max(max, ...question.comments.map((comment) => comment.id), max),
+      0,
+    ) + Number(Date.now() % 100000);
+    const comment: CommentView = {
+      id: commentId,
+      author: CURRENT_AUTHOR,
+      body,
+      createdAt: new Date().toISOString(),
+    };
+    save(
+      items.map((question) => {
+        if (question.id !== questionId) return question;
+        if (targetType === 'QUESTION') {
+          return { ...question, comments: [...question.comments, comment] };
+        }
+        return {
+          ...question,
+          answers: question.answers.map((answer) =>
+            answer.id === targetId ? { ...answer, comments: [...answer.comments, comment] } : answer,
+          ),
+        };
+      }),
+    );
+    return { id: commentId };
+  }
+  const res = await api.post<{ id: number }>('/v1/comments', { targetType, targetId, body });
   return res.data;
 }
