@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/state/authStore';
+import { LeaderboardPage } from '@/pages/LeaderboardPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NewQuestionPage } from '@/pages/NewQuestionPage';
 import { NotificationsPage } from '@/pages/NotificationsPage';
@@ -50,6 +51,7 @@ export function App() {
           />
           <Route path="/questions/:id" element={<QuestionDetailPage />} />
           <Route path="/search" element={<SearchPage />} />
+          <Route path="/leaderboard" element={<LeaderboardPage />} />
           <Route
             path="/notifications"
             element={

@@ -96,5 +96,11 @@ export async function register(payload: RegisterPayload): Promise<number> {
 }
 
 export async function logout(): Promise<void> {
-  clearMockUser();
+  try {
+    if (!USE_MOCK) {
+      await api.post('/v1/auth/logout');
+    }
+  } finally {
+    clearMockUser();
+  }
 }

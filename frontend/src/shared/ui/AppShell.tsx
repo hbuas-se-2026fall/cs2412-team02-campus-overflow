@@ -29,15 +29,18 @@ export function AppShell() {
 
   const selectedKey = pathname.startsWith('/search')
     ? '/search'
-    : pathname.startsWith('/notifications')
-      ? '/notifications'
-      : pathname.startsWith('/questions/new')
-        ? '/questions/new'
-        : '/questions';
+    : pathname.startsWith('/leaderboard')
+      ? '/leaderboard'
+      : pathname.startsWith('/notifications')
+        ? '/notifications'
+        : pathname.startsWith('/questions/new')
+          ? '/questions/new'
+          : '/questions';
 
   const menuItems: MenuProps['items'] = [
     { key: '/questions', label: '问题列表' },
     { key: '/search', label: '搜索问题' },
+    { key: '/leaderboard', label: '排行榜' },
     {
       key: '/notifications',
       label: (
