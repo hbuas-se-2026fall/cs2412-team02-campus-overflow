@@ -92,15 +92,16 @@
 
 | 检查项 | 命令 | 结果 |
 |---|---|---|
-| 文件生成 | `ls deploy/` | 7 个条目：`.env`/`.env.example`/`backend.Dockerfile`/`docker-compose.yml` + 成员2 的 `frontend.Dockerfile`、`nginx.conf.template` + 成员5 的 `prometheus.yml` |
+| 文件生成 | `ls deploy/` | 9 个条目：`.env`/`.env.example`/`README.md`/`backend.Dockerfile`/`docker-compose.yml`/`frontend.Dockerfile`/`nginx.conf.template`/`prometheus.yml` |
 | Dockerfile 静态检查 | `docker build --check -f deploy/backend.Dockerfile .` | `Check complete, no warnings found.` |
 | 编排语法/变量解析 | `docker compose --env-file deploy/.env.example -f deploy/docker-compose.yml config --quiet` | exit code 0 |
 | 镜像构建 | `docker build -f deploy/backend.Dockerfile -t campus-overflow-backend:local .` | `BUILD SUCCESS`；镜像 `394MB`（jlink JRE 仅 `64MB`） |
 | 独立运行 | 临时 MySQL/Redis + `docker run campus-overflow-backend:local` | `/actuator/health` → `HTTP 200`，`{"status":"UP"}`，启动 7.8s |
-| 编排运行 | `docker compose up -d mysql redis app` | 3 个容器全部 `(healthy)`，health 200 |
+| 编排运行 | `docker compose up -d --build mysql redis app` | `co-app` / `co-mysql` / `co-redis` 全部 `(healthy)`；`/actuator/health` 200、`/actuator/health/readiness` 200 |
+| 网关（nginx） | `docker compose build nginx` + `up -d nginx` | 镜像构建成功、`nginx -t` 通过；`proxy_pass http://app:8080`（envsubst 渲染成功）；首页 200、`/actuator/health` 200、SPA 深链 `/questions/1` 200 |
+| Redis 口令 | `docker exec co-redis sh -c 'REDISCLI_AUTH=$REDIS_PASSWORD redis-cli ping'` | `PONG`（`--requirepass` 与后端 `spring.data.redis.password` 一致） |
 | 非 root | `docker compose exec app id` | `uid=10001(app) gid=10001(app)`；容器 PID 1 为 `java` |
 | Docker 级 HEALTHCHECK | `docker inspect --format '{{.State.Health.Status}}' <容器>` | `healthy`（wget 版与 curl 版两个镜像均实测，健康日志最后一条 `ExitCode:0`） |
-| 网络别名 | 容器内 `wget http://backend:8080/actuator/health` | `{"status":"UP"}`（兼容成员2/5 现有配置） |
 
 > 说明：`docker build --dry-run` 不是 Docker 支持的参数（Docker 29 会报 `unknown flag: --dry-run`），
 > Docker 提供的等价能力是 `docker build --check`（BuildKit 静态检查）。由于本项目构建上下文是仓库根目录，
@@ -112,11 +113,33 @@
 
 ---
 
+## 四之二、与 develop 的合并记录（2026-12-08）
+
+PR 冲突文件：`deploy/.env.example`、`deploy/docker-compose.yml`。其余文件（`nginx.conf` → `nginx.conf.template` 重命名、`frontend.Dockerfile`、`prometheus.yml`、CI、前端代码）由 Git 自动合并，**未手工改动**。
+
+解决原则：**以 develop 的部署约定为基线，只叠加成员1 的增强，不动别人的文件**。
+
+| 项 | 处理 |
+|---|---|
+| 服务名 / 容器名 | 采用 develop：`app`/`nginx`、`co-app`/`co-nginx`/`co-mysql`/`co-redis` |
+| 网关反代 | 采用 develop：`nginx.conf.template` + `${BACKEND_URL}`（envsubst 渲染），未改模板 |
+| 监控 | 采用 develop：`--profile observability` 才启动 prometheus/grafana |
+| 变量命名 | 对齐 develop：`BACKEND_URL`（原 `BACKEND_API_URL`）、`GRAFANA_PASSWORD`（原 `GRAFANA_ADMIN_PASSWORD`）；新增 `REDIS_PASSWORD` |
+| 成员1 增强（保留） | 全部健康检查、`depends_on: service_healthy`、自定义网络 `co-net`、`prometheus-data` 卷、redis `--requirepass`、3306/6379 只绑 `127.0.0.1`、`restart: unless-stopped` |
+| 必要的兼容改动 | app 健康检查 `wget` → `curl`（jlink 运行镜像为 debian-slim，未装 wget）；`application.yml` 增加一行 `password: ${REDIS_PASSWORD:}`，否则 dev profile 连不上带口令的 Redis |
+
+合并后实测：`docker compose config --quiet` exit 0；`co-app`/`co-mysql`/`co-redis`/`co-nginx` 全部 `(healthy)`；
+`/actuator/health` 与 `/actuator/health/readiness` 均 200；Redis `PING` → `PONG`；
+nginx 构建成功、`nginx -t` 通过、`proxy_pass http://app:8080`，首页/健康检查/SPA 深链均 200。
+prometheus/grafana 属于 `--profile observability`，本机未拉取镜像启动（成员5 负责验证）。
+
+---
+
 ## 五、其他成员剩余任务
 
 | 成员 | 任务 | 依赖/注意 |
 |---|---|---|
-| 成员2（前端容器化与网关） | `deploy/frontend.Dockerfile`：`node:20-alpine` 构建 → `nginx:1.27-alpine` 运行；`deploy/nginx.conf.template`：SPA `try_files $uri $uri/ /index.html`、`/api/` 反代到 `${BACKEND_URL}`（即 `http://app:8080`）且不要丢 `/api` 前缀 | 我已在编排里预留 `nginx` 服务与 `BACKEND_URL`；当前 `nginx.conf.template` 写死 `backend:8080`，靠网络别名兼容，建议改用服务名 `app` |
+| 成员2（前端容器化与网关） | 已合并 develop 版本（`node:20-alpine` 构建 → `nginx:1.27-alpine`，`nginx.conf.template` + `${BACKEND_URL}` 渲染）；剩余：补一份"前端镜像本地构建成功 + 页面/路由刷新 200"的验证记录 | 合并后用 `docker compose build nginx` 实测；若要改反代目标只改 `.env` 的 `BACKEND_URL`，不要改模板 |
 | 成员3（全栈编排） | 以本次 `deploy/docker-compose.yml` 为基线复核：依赖顺序、健康检查、卷、网络、`.env.example`；如需补充 Grafana 数据源/面板 provisioning 的挂载，在本文件追加 | 分工表里编排归成员3，本次按用户分工由成员1 先落地，避免重复提交冲突 |
 | 成员4（CI/CD） | `.github/workflows/ci.yml`：在 `build/test/sonar` 后扩展镜像构建并推送（`docker build -f deploy/backend.Dockerfile .` 用仓库根上下文）；新增 SSH 部署 Job 执行 `docker compose pull && up -d`；部署后跑冒烟测试（`/actuator/health` 期望 200）；服务器地址/仓库凭据放 `secrets` | 现有 `images` Job 已是仓库根上下文，可直接加 tag/push；不要把 `.env` 传进仓库 |
 | 成员5（监控与验收） | `deploy/prometheus.yml`：target 改为 `app:8080`；Grafana Dashboard（≥5 指标）、告警规则（p95>1s、5xx>5%、outbox 积压>100）；按《运维手册》执行上线验收并回收反馈 | 我已在编排中挂载 `deploy/prometheus.yml` 与 `prometheus-data` 卷，并开启 `--web.enable-lifecycle` |
@@ -125,7 +148,7 @@
 
 ## 六、本实验需要规避的陷阱
 
-1. **服务名不统一**：编排里叫 `app`，`nginx.conf.template`/`prometheus.yml` 里写 `backend` → 502 / Targets DOWN。本次用网络别名过渡，最终统一 `app`。
+1. **服务名不统一**：编排里叫 `app`，`nginx.conf`/`prometheus.yml` 里写 `backend` → 502 / Targets DOWN。合并后已统一为 `app`（`BACKEND_URL=http://app:8080`、prometheus target `app:8080`），不需要网络别名。
 2. **环境变量改名**：`MYSQL_HOST`、`REDIS_PWD` 之类自造名字会让 `application-prod.yml` 取不到值，启动即 `Could not resolve placeholder`。
 3. **`depends_on` 只写列表**：只保证容器"启动顺序"，不保证"服务可用"；必须 `condition: service_healthy`，否则应用启动时数据库还没起来，容器反复重启。
 4. **数据卷里的旧账号**：`MYSQL_USER/MYSQL_PASSWORD` 只在首次初始化生效；改了 `.env` 但复用了旧卷 → `Access denied`。要么改库里的口令，要么 `down -v` 重建（会丢数据）。
