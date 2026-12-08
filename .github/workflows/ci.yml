@@ -157,16 +157,15 @@ jobs:
       DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
       DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
       DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/campus-overflow' }}
-      MYSQL_HOST: ${{ vars.MYSQL_HOST || 'mysql' }}
-      MYSQL_PORT: ${{ vars.MYSQL_PORT || '3306' }}
-      MYSQL_DATABASE: ${{ vars.MYSQL_DATABASE || 'campus_overflow' }}
-      MYSQL_USER: ${{ vars.MYSQL_USER || 'campus' }}
-      MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+      DB_HOST: ${{ vars.DB_HOST || vars.MYSQL_HOST || 'mysql' }}
+      DB_PORT: ${{ vars.DB_PORT || vars.MYSQL_PORT || '3306' }}
+      DB_NAME: ${{ vars.DB_NAME || vars.MYSQL_DATABASE || 'campus_overflow' }}
+      DB_USER: ${{ vars.DB_USER || vars.MYSQL_USER || 'campus' }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD || secrets.MYSQL_PASSWORD }}
       MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
       REDIS_HOST: ${{ vars.REDIS_HOST || 'redis' }}
       REDIS_PORT: ${{ vars.REDIS_PORT || '6379' }}
       BACKEND_URL: ${{ vars.BACKEND_URL || 'http://app:8080' }}
-      BACKEND_PORT: ${{ vars.BACKEND_PORT || '8080' }}
       CO_FIELD_KEY: ${{ secrets.CO_FIELD_KEY }}
       GRAFANA_PASSWORD: ${{ secrets.GRAFANA_PASSWORD }}
       IMAGE_TAG: sha-${{ github.sha }}
@@ -193,16 +192,15 @@ jobs:
           git checkout -f "$GITHUB_SHA"
           echo '== 写入统一环境变量 =='
           cat > .env <<ENVEOF
-          MYSQL_HOST=$MYSQL_HOST
-          MYSQL_PORT=$MYSQL_PORT
-          MYSQL_DATABASE=$MYSQL_DATABASE
-          MYSQL_USER=$MYSQL_USER
-          MYSQL_PASSWORD=$MYSQL_PASSWORD
+          DB_HOST=$DB_HOST
+          DB_PORT=$DB_PORT
+          DB_NAME=$DB_NAME
+          DB_USER=$DB_USER
+          DB_PASSWORD=$DB_PASSWORD
           MYSQL_ROOT_PASSWORD=$MYSQL_ROOT_PASSWORD
           REDIS_HOST=$REDIS_HOST
           REDIS_PORT=$REDIS_PORT
           BACKEND_URL=$BACKEND_URL
-          BACKEND_PORT=$BACKEND_PORT
           CO_FIELD_KEY=$CO_FIELD_KEY
           GRAFANA_PASSWORD=$GRAFANA_PASSWORD
           IMAGE_TAG=$IMAGE_TAG

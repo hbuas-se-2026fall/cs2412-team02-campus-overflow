@@ -29,6 +29,7 @@
 | `BACKEND_URL` | `http://app:8080` | nginx 反代；Vite 开发代理 |
 | `SERVER_PORT` | `8080` | 后端监听端口 |
 | `SPRING_PROFILES_ACTIVE` | `dev` | 后端 profile（演示数据用 `dev,demo`） |
+| `BACKEND_IMAGE` / `WEB_IMAGE` | 本地 build 的 `campus-overflow-app:local` / `campus-overflow-nginx:local` | CI 远程部署时注入 GHCR 镜像；`docker compose pull` 使用 |
 
 宿主机直接跑后端/前端时，把 `DB_HOST`、`REDIS_HOST` 改成 `127.0.0.1`，`BACKEND_URL` 改成 `http://localhost:8080`。
 
@@ -71,3 +72,32 @@ nginx 自身的 `$host`、`$remote_addr`、`$uri` 等变量。
 docker exec co-nginx cat /etc/nginx/conf.d/default.conf
 docker exec co-nginx nginx -t
 ```
+
+## 5. 监控与告警（observability profile）
+
+```bash
+docker compose -f deploy/docker-compose.yml --profile observability up -d
+```
+
+| 组件 | 地址 | 账号 |
+|---|---|---|
+| Prometheus | <http://localhost:9090> | 无 |
+| Grafana | <http://localhost:3000> | `admin` / `admin`（首次登录改密） |
+
+- Prometheus 抓取 `app:8080/actuator/prometheus`，目标状态在 <http://localhost:9090/targets> 查看。
+- 告警规则：`deploy/alert-rules.yml`（发件箱积压、死信、5xx 比例、P95 延迟）。
+- Grafana 自动配置 Prometheus 数据源与 Dashboard **CampusOverflow 运行监控**（uid `campus-overflow`）。
+- 配置目录：`deploy/grafana/provisioning/`，面板：`deploy/grafana/dashboards/campus-overflow.json`。
+
+## 6. 部署后冒烟测试
+
+```powershell
+.\deploy\smoke-test.ps1 -BaseUrl http://localhost
+```
+
+```bash
+BASE_URL=http://localhost sh deploy/smoke-test.sh
+```
+
+检查 `/actuator/health`、`/api/v1/auth/csrf`、SPA 首页三项，任一失败返回非 0。
+详细运维流程见 [`docs/lab8/运维手册.md`](../docs/lab8/运维手册.md)。
