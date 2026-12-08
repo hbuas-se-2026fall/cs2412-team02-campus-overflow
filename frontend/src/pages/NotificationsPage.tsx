@@ -39,16 +39,6 @@ export function NotificationsPage() {
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
 
-<<<<<<< HEAD
-  const load = () =>
-    api
-      .notifications()
-      .then((p) => setItems(p.items))
-      .catch(() => undefined);
-  useEffect(() => {
-    load();
-  }, []);
-=======
   const openNotification = (item: NotificationItem) => {
     if (!item.read) {
       markRead.mutate(item.id);
@@ -58,7 +48,6 @@ export function NotificationsPage() {
 
   const total = listQuery.data?.total ?? 0;
   const unread = unreadQuery.data ?? 0;
->>>>>>> develop
 
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>

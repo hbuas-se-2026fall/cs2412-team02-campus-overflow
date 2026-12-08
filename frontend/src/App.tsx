@@ -27,92 +27,13 @@ const queryClient = new QueryClient({
 function AuthBootstrap() {
   const restore = useAuthStore((state) => state.restore);
   useEffect(() => {
-<<<<<<< HEAD
-    if (!me) return;
-    const load = () =>
-      api
-        .unreadCount()
-        .then((r) => setUnread(r.count))
-        .catch(() => undefined);
-    load();
-    const timer = setInterval(load, 30_000);
-    return () => clearInterval(timer);
-  }, [me]);
-
-  return (
-    <header className="topbar">
-      <Link className="brand" to="/">
-        {APP_NAME}
-      </Link>
-      <nav>
-        <Link to="/">问题</Link>
-        <Link to="/leaderboard">排行榜</Link>
-        {me && (
-          <Link to="/notifications">
-            通知{unread > 0 && <span className="badge">{unread}</span>}
-          </Link>
-        )}
-      </nav>
-      <div className="spacer" />
-      {me ? (
-        <div className="user">
-          <span>{me.displayName}</span>
-          <span className="role">{me.role}</span>
-          <button onClick={() => logout().then(() => navigate('/'))}>退出</button>
-        </div>
-      ) : (
-        <Link className="primary" to="/login">
-          登录 / 注册
-        </Link>
-      )}
-    </header>
-  );
-}
-
-function RequireAuth({ children }: { children: JSX.Element }) {
-  const { me, loading } = useAuth();
-  if (loading) return <p className="muted">加载中…</p>;
-  return me ? children : <Navigate to="/login" replace />;
-=======
     void restore();
   }, [restore]);
   return null;
->>>>>>> develop
 }
 
 export function App() {
   return (
-<<<<<<< HEAD
-    <BrowserRouter>
-      <AuthProvider>
-        <Header />
-        <main>
-          <Routes>
-            <Route path="/" element={<QuestionListPage />} />
-            <Route path="/questions/:id" element={<QuestionDetailPage />} />
-            <Route
-              path="/ask"
-              element={
-                <RequireAuth>
-                  <AskPage />
-                </RequireAuth>
-              }
-            />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/leaderboard" element={<LeaderboardPage />} />
-            <Route
-              path="/notifications"
-              element={
-                <RequireAuth>
-                  <NotificationsPage />
-                </RequireAuth>
-              }
-            />
-          </Routes>
-        </main>
-      </AuthProvider>
-    </BrowserRouter>
-=======
     <QueryClientProvider client={queryClient}>
       <AuthBootstrap />
       <Routes>
@@ -152,6 +73,5 @@ export function App() {
         </Route>
       </Routes>
     </QueryClientProvider>
->>>>>>> develop
   );
 }

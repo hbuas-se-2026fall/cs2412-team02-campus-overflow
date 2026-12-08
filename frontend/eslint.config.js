@@ -1,22 +1,3 @@
-<<<<<<< HEAD
-import eslint from '@eslint/js';
-import tseslint from 'typescript-eslint';
-import reactHooks from 'eslint-plugin-react-hooks';
-
-export default tseslint.config(
-  eslint.configs.recommended,
-  tseslint.configs.recommended,
-  {
-    plugins: {
-      'react-hooks': reactHooks
-    },
-    rules: {
-      '@typescript-eslint/no-unused-vars': 'warn',
-      '@typescript-eslint/no-explicit-any': 'warn'
-    }
-  }
-);
-=======
 // ESLint 9/10 扁平配置（flat config）
 // 规范来源：实验五「代码质量基础设施」——ESLint + @typescript-eslint + react-hooks + Prettier 兼容
 import js from '@eslint/js';
@@ -69,4 +50,3 @@ export default tseslint.config(
   // 关闭与 Prettier 冲突的格式类规则（放在最后）
   eslintConfigPrettier,
 );
->>>>>>> develop

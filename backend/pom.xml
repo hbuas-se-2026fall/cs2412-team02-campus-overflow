@@ -37,6 +37,8 @@
         <owasp-sanitizer.version>20240325.1</owasp-sanitizer.version>
         <jacoco.version>0.8.15</jacoco.version>
         <lombok.version>1.18.34</lombok.version>
+        <!-- Docker 29 起最低 API 1.40，Testcontainers 1.20.x 默认 1.32 会连不上；1.21.4 已适配 -->
+        <testcontainers.version>1.21.4</testcontainers.version>
         <domain.coverage.minimum>0.70</domain.coverage.minimum>
         <sonar.coverage.jacoco.aggregateXmlReportPaths>co-coverage/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.aggregateXmlReportPaths>
         <sonar.coverage.exclusions>**/co-*-infrastructure/**,**/co-*-interfaces/**,**/co-*-api/**,**/co-bootstrap/**</sonar.coverage.exclusions>
@@ -191,11 +193,7 @@
             <dependency>
                 <groupId>org.projectlombok</groupId>
                 <artifactId>lombok</artifactId>
-<<<<<<< HEAD
-                <version>1.18.48</version>
-=======
                 <version>${lombok.version}</version>
->>>>>>> develop
             </dependency>
 
             <!-- 新增：logstash encoder 统一版本 -->
