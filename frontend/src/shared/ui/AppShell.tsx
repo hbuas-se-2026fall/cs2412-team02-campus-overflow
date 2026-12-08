@@ -54,12 +54,18 @@ export function AppShell() {
   ];
 
   const userMenu: MenuProps = {
-    items: [{ key: 'logout', label: '退出登录' }],
+    items: [
+      { key: '/profile', label: '我的主页' },
+      { type: 'divider' },
+      { key: 'logout', label: '退出登录' },
+    ],
     onClick: async ({ key }) => {
       if (key === 'logout') {
         await logout();
         navigate('/login', { replace: true });
+        return;
       }
+      navigate(key);
     },
   };
 
