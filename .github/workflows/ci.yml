@@ -39,7 +39,6 @@ jobs:
 
       - name: 集成测试
         if: github.event_name == 'push'
-        continue-on-error: true
         run: mvn -B -f backend/pom.xml verify -Dsurefire.skip=true -Darchitecture.skip=true
 
       - name: 归档测试报告
@@ -85,18 +84,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: 配置 pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+
       - name: 配置 Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
 
       - name: 安装依赖
         working-directory: frontend
-        run: npm install --no-audit --no-fund
+        run: pnpm install --frozen-lockfile
 
       - name: 类型检查
         working-directory: frontend
-        run: npm run typecheck
+        run: pnpm run typecheck
 
       - name: 代码规范检查
         working-directory: frontend
@@ -104,7 +110,7 @@ jobs:
 
       - name: 构建
         working-directory: frontend
-        run: npm run build
+        run: pnpm run build
 
   images:
     name: 镜像构建与推送
@@ -214,12 +220,12 @@ jobs:
           echo '== 登录 GHCR =='
           printf '%s' \"$GHCR_TOKEN\" | docker login ghcr.io -u \"$GHCR_USER\" --password-stdin
           echo '== 校验编排配置 =='
-          docker compose -f deploy/docker-compose.yml config --quiet
+          docker compose -f deploy/docker-compose.yml --profile observability config --quiet
           echo '== 拉取镜像 =='
-          docker compose -f deploy/docker-compose.yml pull
-          echo '== 启动服务 =='
-          docker compose -f deploy/docker-compose.yml up -d --remove-orphans
-          docker compose -f deploy/docker-compose.yml ps
+          docker compose -f deploy/docker-compose.yml --profile observability pull
+          echo '== 启动服务（含 Prometheus / Grafana） =='
+          docker compose -f deploy/docker-compose.yml --profile observability up -d --remove-orphans
+          docker compose -f deploy/docker-compose.yml --profile observability ps
           EOF
 
       - name: 冒烟测试

@@ -22,7 +22,7 @@ cd backend && mvn clean test
 mvn spring-boot:run -pl co-bootstrap -Dspring-boot.run.profiles=dev
 
 # 5) 启动前端
-cd ../frontend && npm install && npm run dev      # http://localhost:5173
+cd ../frontend && pnpm install && pnpm dev      # http://localhost:5173
 ```
 
 ### 部署统一约定
@@ -53,11 +53,10 @@ cd ../frontend && npm install && npm run dev      # http://localhost:5173
 
 ## 3. 怎么开始：跟着测试走
 
-1. 打开 `docs/学生任务清单.md`，里面列出了全部 107 个 `TODO` 方法及其所在文件。
-2. 从 Q&A 的领域层开始：`co-qa/co-qa-domain/src/test/java/.../QuestionTest.java` 就是规格说明。
-3. 运行单个测试类：`mvn test -pl co-qa/co-qa-domain -Dtest=QuestionTest`
-4. 红 → 绿 → 重构，逐个把测试变绿；再写应用层，让 `AnswerAndVoteServiceTest` 变绿。
-5. 三个上下文都绿之后，跑 `mvn verify`（需要 Docker），端到端集成测试会验证“提问 → 回答 → 采纳 → 声誉 → 搜索 → 通知”整条链路。
+1. 从 Q&A 的领域层开始：`co-qa/co-qa-domain/src/test/java/.../QuestionTest.java` 就是规格说明（初始的 107 个 `TODO` 现已全部实现）。
+2. 运行单个测试类：`mvn test -pl co-qa/co-qa-domain -Dtest=QuestionTest`
+3. 红 → 绿 → 重构，逐个把测试变绿；再写应用层，让 `AnswerAndVoteServiceTest` 变绿。
+4. 三个上下文都绿之后，跑 `mvn verify`（需要 Docker），端到端集成测试会验证“提问 → 回答 → 采纳 → 声誉 → 搜索 → 通知”整条链路。
 
 **允许你们增加方法、增加类、增加测试**，但**不要修改已有测试的断言**——那相当于改需求；
 如果你确信某条测试与文档矛盾，在 PR 里说明并与教师确认。
@@ -68,7 +67,7 @@ cd ../frontend && npm install && npm run dev      # http://localhost:5173
 | --- | --- | --- | --- |
 | S0 | 1–2 | 跑通环境、读懂 Identity 参考实现与架构文档 | 无编码任务；提交环境验证截图与架构理解笔记 |
 | S1 | 3–6 | 身份与课程：读懂并**扩展** Identity（如选课审批、个人资料） | 在 Identity 上下文中自行设计增量需求 |
-| S2 | 7–10 | 问答核心：Q&A 上下文全部 TODO | `docs/学生任务清单.md` 中标记 **S2** 的 36 个方法 |
+| S2 | 7–10 | 问答核心：Q&A 上下文全部 TODO | 初始清单中标记 **S2** 的 36 个方法 |
 | S3 | 11–13 | 声誉与发现：Reputation + Discovery 上下文全部 TODO | 标记 **S3** 的 71 个方法 |
 | S4 | 14–15 | 打磨：性能、可观测性、前端体验、演示准备 | 第 6 节的增强任务 + 压测与指标 |
 
@@ -80,7 +79,7 @@ cd ../frontend && npm install && npm run dev      # http://localhost:5173
 | 领域层覆盖率 | ≥ 70%（把 `backend/pom.xml` 中的 `domain.coverage.minimum` 从 `0` 改成 `0.70` 后仍能通过） | `mvn verify` |
 | 架构约束 | ArchUnit 全部通过（领域层零框架依赖、跨上下文只经 api、无环、实体表名前缀） | `mvn test -pl co-bootstrap -Dtest=ArchitectureTest` |
 | 集成测试 | 端到端链路通过 | `mvn verify`（需要 Docker） |
-| 前端 | 类型检查与构建通过 | `cd frontend && npm run typecheck && npm run build` |
+| 前端 | 类型检查与构建通过（统一使用 pnpm，锁文件为 `frontend/pnpm-lock.yaml`） | `cd frontend && pnpm typecheck && pnpm build` |
 | 流水线 | GitHub Actions 全绿 | 推送后看 Actions 页 |
 
 **不要为了让测试通过而删测试或放宽断言**——CI 的历史记录会保留每一次改动，这属于学术诚信范畴。
@@ -97,7 +96,7 @@ cd ../frontend && npm install && npm run dev      # http://localhost:5173
 
 ## 7. 你必须先读的三份材料
 
-1. `docs/adr/`：8 条架构决策记录——**为什么**这样设计比代码本身更重要；
+1. `docs/adr/`：9 条架构决策记录——**为什么**这样设计比代码本身更重要；
 2. 《CampusOverflow 软件架构设计文档（arc42）》：第 5 章构建块视图、第 6 章运行时视图、第 10 章质量场景；
 3. `docs/错误码.md`：错误码分段与 HTTP 状态映射，实现领域异常时必须遵守。
 

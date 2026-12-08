@@ -1,0 +1,15 @@
+PASS  主页可访问（SPA 首屏）  — HTTP 200
+PASS  CSRF 握手  — XSRF-TOKEN 已下发
+PASS  注册新用户  — e2e451060
+PASS  登录  — HTTP 200
+PASS  当前用户 /me  — e2e451060
+PASS  课程列表  — 0 门课程（空库，发问不带课程）
+PASS  发布问题  — id=3
+PASS  问题详情  — E2E 冒烟验证问题 451060
+PASS  问题列表包含新问题  — 第 1 页 3 条命中
+PASS  搜索命中  — 第 2 次命中，共 3 条
+PASS  登出  — HTTP 204
+PASS  登出后 /me 返回 401  — HTTP 401
+
+入口 http://localhost:5173
+合计 12 项：PASS 12，FAIL 0

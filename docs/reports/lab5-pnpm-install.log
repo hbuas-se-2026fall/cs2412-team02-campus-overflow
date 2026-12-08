@@ -1,0 +1,40 @@
+Lockfile is up to date, resolution step is skipped
+Packages: +167
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 0, reused 163, downloaded 0, added 5
+Progress: resolved 0, reused 163, downloaded 0, added 14
+Progress: resolved 0, reused 163, downloaded 0, added 23
+Progress: resolved 0, reused 163, downloaded 0, added 33
+Progress: resolved 0, reused 163, downloaded 0, added 41
+Progress: resolved 0, reused 163, downloaded 0, added 52
+Progress: resolved 0, reused 163, downloaded 0, added 61
+Progress: resolved 0, reused 163, downloaded 0, added 67
+Progress: resolved 0, reused 163, downloaded 1, added 73
+Progress: resolved 0, reused 163, downloaded 1, added 78
+Progress: resolved 0, reused 163, downloaded 1, added 90
+Progress: resolved 0, reused 163, downloaded 1, added 99
+Progress: resolved 0, reused 163, downloaded 1, added 111
+Progress: resolved 0, reused 163, downloaded 1, added 122
+Progress: resolved 0, reused 163, downloaded 1, added 134
+Progress: resolved 0, reused 163, downloaded 1, added 147
+Progress: resolved 0, reused 163, downloaded 1, added 156
+Progress: resolved 0, reused 163, downloaded 1, added 157
+Progress: resolved 0, reused 163, downloaded 1, added 158
+Progress: resolved 0, reused 163, downloaded 1, added 159
+Progress: resolved 0, reused 163, downloaded 1, added 160
+Progress: resolved 0, reused 163, downloaded 1, added 161
+Progress: resolved 0, reused 163, downloaded 1, added 162
+Progress: resolved 0, reused 163, downloaded 1, added 163
+Progress: resolved 0, reused 163, downloaded 2, added 163
+Progress: resolved 0, reused 163, downloaded 2, added 164
+Progress: resolved 0, reused 163, downloaded 3, added 164
+Progress: resolved 0, reused 163, downloaded 4, added 164
+Progress: resolved 0, reused 163, downloaded 4, added 165
+Progress: resolved 0, reused 163, downloaded 4, added 166
+Progress: resolved 0, reused 163, downloaded 4, added 167
+Progress: resolved 0, reused 163, downloaded 4, added 167, done
+node_modules/esbuild postinstall$ node install.js
+node_modules/esbuild postinstall: Done
+
+Done in 59.8s
