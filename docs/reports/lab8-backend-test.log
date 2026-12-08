@@ -1,0 +1,1079 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] CampusOverflow :: Parent                                           [pom]
+[INFO] CampusOverflow :: Shared Kernel                                    [jar]
+[INFO] CampusOverflow :: Identity 身份与认证                                   [pom]
+[INFO] Identity 身份与认证 :: api（发布语言）                                        [jar]
+[INFO] Identity 身份与认证 :: domain（纯 Java）                                   [jar]
+[INFO] Identity 身份与认证 :: application（用例编排）                                [jar]
+[INFO] Identity 身份与认证 :: infrastructure（持久化与适配器）                          [jar]
+[INFO] Identity 身份与认证 :: interfaces（REST 接口层）                             [jar]
+[INFO] CampusOverflow :: Q&A 问答核心                                         [pom]
+[INFO] Q&A 问答核心 :: api（发布语言）                                              [jar]
+[INFO] Q&A 问答核心 :: domain（纯 Java）                                         [jar]
+[INFO] Q&A 问答核心 :: application（用例编排）                                      [jar]
+[INFO] Q&A 问答核心 :: infrastructure（持久化与适配器）                                [jar]
+[INFO] Q&A 问答核心 :: interfaces（REST 接口层）                                   [jar]
+[INFO] CampusOverflow :: Reputation 声誉与激励                                 [pom]
+[INFO] Reputation 声誉与激励 :: api（发布语言）                                      [jar]
+[INFO] Reputation 声誉与激励 :: domain（纯 Java）                                 [jar]
+[INFO] Reputation 声誉与激励 :: application（用例编排）                              [jar]
+[INFO] Reputation 声誉与激励 :: infrastructure（持久化与适配器）                        [jar]
+[INFO] Reputation 声誉与激励 :: interfaces（REST 接口层）                           [jar]
+[INFO] CampusOverflow :: Discovery 内容发现                                   [pom]
+[INFO] Discovery 内容发现 :: api（发布语言）                                        [jar]
+[INFO] Discovery 内容发现 :: domain（纯 Java）                                   [jar]
+[INFO] Discovery 内容发现 :: application（用例编排）                                [jar]
+[INFO] Discovery 内容发现 :: infrastructure（持久化与适配器）                          [jar]
+[INFO] Discovery 内容发现 :: interfaces（REST 接口层）                             [jar]
+[INFO] CampusOverflow :: Bootstrap（启动装配）                                  [jar]
+[INFO] CampusOverflow :: Coverage Aggregator                              [pom]
+[INFO] 
+[INFO] -----------------< com.campusoverflow:campus-overflow >-----------------
+[INFO] Building CampusOverflow :: Parent 0.1.0-SNAPSHOT                  [1/28]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ campus-overflow ---
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/reporting/maven-reporting-api/3.1.1/maven-reporting-api-3.1.1.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-settings/3.1.0/maven-settings-3.1.0.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-settings-builder/3.1.0/maven-settings-builder-3.1.0.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-core/3.1.0/maven-core-3.1.0.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/reporting/maven-reporting-impl/3.2.0/maven-reporting-impl-3.2.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-settings-builder/3.1.0/maven-settings-builder-3.1.0.jar (41 kB at 21 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-repository-metadata/3.1.0/maven-repository-metadata-3.1.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/reporting/maven-reporting-api/3.1.1/maven-reporting-api-3.1.1.jar (11 kB at 4.8 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-model-builder/3.1.0/maven-model-builder-3.1.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-repository-metadata/3.1.0/maven-repository-metadata-3.1.0.jar (30 kB at 11 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-aether-provider/3.1.0/maven-aether-provider-3.1.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/reporting/maven-reporting-impl/3.2.0/maven-reporting-impl-3.2.0.jar (20 kB at 6.0 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/eclipse/aether/aether-spi/0.9.0.M2/aether-spi-0.9.0.M2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-settings/3.1.0/maven-settings-3.1.0.jar (47 kB at 14 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/eclipse/aether/aether-impl/0.9.0.M2/aether-impl-0.9.0.M2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/eclipse/aether/aether-spi/0.9.0.M2/aether-spi-0.9.0.M2.jar (18 kB at 4.4 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/eclipse/aether/aether-api/0.9.0.M2/aether-api-0.9.0.M2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-model-builder/3.1.0/maven-model-builder-3.1.0.jar (159 kB at 39 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/eclipse/aether/aether-util/0.9.0.M2/aether-util-0.9.0.M2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/eclipse/aether/aether-util/0.9.0.M2/aether-util-0.9.0.M2.jar (134 kB at 26 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/eclipse/sisu/org.eclipse.sisu.plexus/0.3.5/org.eclipse.sisu.plexus-0.3.5.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/eclipse/aether/aether-impl/0.9.0.M2/aether-impl-0.9.0.M2.jar (145 kB at 27 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/javax/annotation/javax.annotation-api/1.2/javax.annotation-api-1.2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-core/3.1.0/maven-core-3.1.0.jar (563 kB at 97 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/javax/enterprise/cdi-api/1.2/cdi-api-1.2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/eclipse/aether/aether-api/0.9.0.M2/aether-api-0.9.0.M2.jar (134 kB at 23 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/eclipse/sisu/org.eclipse.sisu.inject/0.3.5/org.eclipse.sisu.inject-0.3.5.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-aether-provider/3.1.0/maven-aether-provider-3.1.0.jar (60 kB at 10 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-classworlds/2.4.2/plexus-classworlds-2.4.2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/eclipse/sisu/org.eclipse.sisu.plexus/0.3.5/org.eclipse.sisu.plexus-0.3.5.jar (205 kB at 31 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/sonatype/plexus/plexus-sec-dispatcher/1.3/plexus-sec-dispatcher-1.3.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-classworlds/2.4.2/plexus-classworlds-2.4.2.jar (47 kB at 6.8 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-artifact/3.1.0/maven-artifact-3.1.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/javax/annotation/javax.annotation-api/1.2/javax.annotation-api-1.2.jar (26 kB at 3.8 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-plugin-api/3.1.0/maven-plugin-api-3.1.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/javax/enterprise/cdi-api/1.2/cdi-api-1.2.jar (71 kB at 9.6 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-decoration-model/1.11.1/doxia-decoration-model-1.11.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-artifact/3.1.0/maven-artifact-3.1.0.jar (52 kB at 6.6 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-site-renderer/1.11.1/doxia-site-renderer-1.11.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/sonatype/plexus/plexus-sec-dispatcher/1.3/plexus-sec-dispatcher-1.3.jar (29 kB at 3.6 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-skin-model/1.11.1/doxia-skin-model-1.11.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-plugin-api/3.1.0/maven-plugin-api-3.1.0.jar (50 kB at 6.2 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-module-xhtml/1.11.1/doxia-module-xhtml-1.11.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-decoration-model/1.11.1/doxia-decoration-model-1.11.1.jar (60 kB at 7.1 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-module-xhtml5/1.11.1/doxia-module-xhtml5-1.11.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-skin-model/1.11.1/doxia-skin-model-1.11.1.jar (16 kB at 1.8 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-velocity/1.2/plexus-velocity-1.2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-site-renderer/1.11.1/doxia-site-renderer-1.11.1.jar (65 kB at 7.3 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/velocity/velocity/1.7/velocity-1.7.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-module-xhtml5/1.11.1/doxia-module-xhtml5-1.11.1.jar (18 kB at 1.9 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/commons-lang/commons-lang/2.4/commons-lang-2.4.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-module-xhtml/1.11.1/doxia-module-xhtml-1.11.1.jar (17 kB at 1.8 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/velocity/velocity-tools/2.0/velocity-tools-2.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-velocity/1.2/plexus-velocity-1.2.jar (8.1 kB at 786 B/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/commons-digester/commons-digester/1.8/commons-digester-1.8.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/eclipse/sisu/org.eclipse.sisu.inject/0.3.5/org.eclipse.sisu.inject-0.3.5.jar (379 kB at 36 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/commons-chain/commons-chain/1.1/commons-chain-1.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/commons-chain/commons-chain/1.1/commons-chain-1.1.jar (90 kB at 7.1 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/dom4j/dom4j/1.1/dom4j-1.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/commons-lang/commons-lang/2.4/commons-lang-2.4.jar (262 kB at 20 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/oro/oro/2.0.8/oro-2.0.8.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/velocity/velocity/1.7/velocity-1.7.jar (450 kB at 35 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/velocity/velocity-tools/2.0/velocity-tools-2.0.jar (347 kB at 26 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-sink-api/1.11.1/doxia-sink-api-1.11.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-sink-api/1.11.1/doxia-sink-api-1.11.1.jar (12 kB at 829 B/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-logging-api/1.11.1/doxia-logging-api-1.11.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/oro/oro/2.0.8/oro-2.0.8.jar (65 kB at 4.5 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-core/1.11.1/doxia-core-1.11.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-logging-api/1.11.1/doxia-logging-api-1.11.1.jar (12 kB at 793 B/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-container-default/2.1.0/plexus-container-default-2.1.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/dom4j/dom4j/1.1/dom4j-1.1.jar (457 kB at 27 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/xbean/xbean-reflect/3.7/xbean-reflect-3.7.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-core/1.11.1/doxia-core-1.11.1.jar (218 kB at 13 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/collections/google-collections/1.0/google-collections-1.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-container-default/2.1.0/plexus-container-default-2.1.0.jar (230 kB at 13 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/commons/commons-text/1.3/commons-text-1.3.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/commons-digester/commons-digester/1.8/commons-digester-1.8.jar (144 kB at 7.9 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar (588 kB at 31 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/xbean/xbean-reflect/3.7/xbean-reflect-3.7.jar (148 kB at 7.8 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.11/commons-codec-1.11.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/commons/commons-text/1.3/commons-text-1.3.jar (183 kB at 8.9 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcore/4.4.14/httpcore-4.4.14.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar (62 kB at 3.0 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-integration-tools/1.11.1/doxia-integration-tools-1.11.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-integration-tools/1.11.1/doxia-integration-tools-1.11.1.jar (47 kB at 2.1 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-model/2.2.1/maven-model-2.2.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/collections/google-collections/1.0/google-collections-1.0.jar (640 kB at 28 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-component-annotations/2.1.1/plexus-component-annotations-2.1.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcore/4.4.14/httpcore-4.4.14.jar (328 kB at 14 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-resources/1.1.0/plexus-resources-1.1.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-component-annotations/2.1.1/plexus-component-annotations-2.1.1.jar (4.1 kB at 171 B/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-i18n/1.0-beta-10/plexus-i18n-1.0-beta-10.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/maven-model/2.2.1/maven-model-2.2.1.jar (88 kB at 3.7 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/puppycrawl/tools/checkstyle/9.3/checkstyle-9.3.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-resources/1.1.0/plexus-resources-1.1.0.jar (23 kB at 941 B/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/info/picocli/picocli/4.6.2/picocli-4.6.2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.11/commons-codec-1.11.jar (335 kB at 13 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/antlr/antlr4-runtime/4.9.3/antlr4-runtime-4.9.3.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-i18n/1.0-beta-10/plexus-i18n-1.0-beta-10.jar (12 kB at 465 B/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/commons-beanutils/commons-beanutils/1.9.4/commons-beanutils-1.9.4.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/info/picocli/picocli/4.6.2/picocli-4.6.2.jar (403 kB at 14 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/antlr/antlr4-runtime/4.9.3/antlr4-runtime-4.9.3.jar (337 kB at 11 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/commons-beanutils/commons-beanutils/1.9.4/commons-beanutils-1.9.4.jar (247 kB at 8.2 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar (4.6 kB at 149 B/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/checkerframework/checker-qual/3.12.0/checker-qual-3.12.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar (2.2 kB at 69 B/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.7.1/error_prone_annotations-2.7.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.7.1/error_prone_annotations-2.7.1.jar (15 kB at 447 B/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/j2objc/j2objc-annotations/1.3/j2objc-annotations-1.3.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/j2objc/j2objc-annotations/1.3/j2objc-annotations-1.3.jar (8.8 kB at 257 B/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/reflections/reflections/0.10.2/reflections-0.10.2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/checkerframework/checker-qual/3.12.0/checker-qual-3.12.0.jar (209 kB at 6.0 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/javassist/javassist/3.28.0-GA/javassist-3.28.0-GA.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/reflections/reflections/0.10.2/reflections-0.10.2.jar (130 kB at 3.4 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.32/slf4j-api-1.7.32.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/puppycrawl/tools/checkstyle/9.3/checkstyle-9.3.jar (2.0 MB at 49 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/net/sf/saxon/Saxon-HE/10.6/Saxon-HE-10.6.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.32/slf4j-api-1.7.32.jar (42 kB at 1.0 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/javax/xml/bind/jaxb-api/2.3.1/jaxb-api-2.3.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/javax/xml/bind/jaxb-api/2.3.1/jaxb-api-2.3.1.jar (128 kB at 3.0 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/javax/activation/javax.activation-api/1.2.0/javax.activation-api-1.2.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/javassist/javassist/3.28.0-GA/javassist-3.28.0-GA.jar (852 kB at 19 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/javax/activation/javax.activation-api/1.2.0/javax.activation-api-1.2.0.jar (57 kB at 1.3 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar (780 kB at 16 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar (3.0 MB at 60 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/net/sf/saxon/Saxon-HE/10.6/Saxon-HE-10.6.jar (5.8 MB at 39 kB/s)
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-shared-kernel >-----------------
+[INFO] Building CampusOverflow :: Shared Kernel 0.1.0-SNAPSHOT           [2/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-shared-kernel ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-shared-kernel ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-shared-kernel\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-shared-kernel\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-shared-kernel ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-shared-kernel\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-shared-kernel ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.shared.domain.DomainExceptionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s -- in com.campusoverflow.shared.domain.DomainExceptionTest
+[INFO] Running com.campusoverflow.shared.domain.GuardTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.083 s -- in com.campusoverflow.shared.domain.GuardTest
+[INFO] Running com.campusoverflow.shared.event.EventIdsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.063 s -- in com.campusoverflow.shared.event.EventIdsTest
+[INFO] Running com.campusoverflow.shared.page.PageRequestTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.campusoverflow.shared.page.PageRequestTest
+[INFO] Running com.campusoverflow.shared.page.PageResultTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.campusoverflow.shared.page.PageResultTest
+[INFO] Running com.campusoverflow.shared.security.ActorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.campusoverflow.shared.security.ActorTest
+[INFO] Running com.campusoverflow.shared.util.MaskingEdgeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.campusoverflow.shared.util.MaskingEdgeTest
+[INFO] Running com.campusoverflow.shared.util.MaskingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.campusoverflow.shared.util.MaskingTest
+[INFO] Running com.campusoverflow.shared.util.UtcTimeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.campusoverflow.shared.util.UtcTimeTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -------------------< com.campusoverflow:co-identity >-------------------
+[INFO] Building CampusOverflow :: Identity 身份与认证 0.1.0-SNAPSHOT          [3/28]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-identity ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -----------------< com.campusoverflow:co-identity-api >-----------------
+[INFO] Building Identity 身份与认证 :: api（发布语言） 0.1.0-SNAPSHOT               [4/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-identity-api ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-api ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-api\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-api\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-api ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ---------------< com.campusoverflow:co-identity-domain >----------------
+[INFO] Building Identity 身份与认证 :: domain（纯 Java） 0.1.0-SNAPSHOT          [5/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-identity-domain ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.15:prepare-agent (prepare-agent) @ co-identity-domain ---
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/file-management/3.2.0/file-management-3.2.0.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/commons-io/commons-io/2.19.0/commons-io-2.19.0.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.agent/0.8.15/org.jacoco.agent-0.8.15-runtime.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.core/0.8.15/org.jacoco.core-0.8.15.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/shared/file-management/3.2.0/file-management-3.2.0.jar (26 kB at 13 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar (126 kB at 53 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.core/0.8.15/org.jacoco.core-0.8.15.jar (235 kB at 87 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.report/0.8.15/org.jacoco.report-0.8.15.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar (75 kB at 25 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar (52 kB at 14 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.report/0.8.15/org.jacoco.report-0.8.15.jar (131 kB at 29 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.agent/0.8.15/org.jacoco.agent-0.8.15-runtime.jar (308 kB at 47 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/commons-io/commons-io/2.19.0/commons-io-2.19.0.jar (556 kB at 83 kB/s)
+[INFO] argLine set to -javaagent:C:\\Users\\27463\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.15\\org.jacoco.agent-0.8.15-runtime.jar=destfile=D:\\Environment\\cs2412-team02-campus-overflow\\backend\\co-identity\\co-identity-domain\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-domain ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-domain\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-domain ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 9 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-domain ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-domain ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 6 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-domain ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.identity.domain.CourseExtraTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.262 s -- in com.campusoverflow.identity.domain.CourseExtraTest
+[INFO] Running com.campusoverflow.identity.domain.CourseMemberTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.campusoverflow.identity.domain.CourseMemberTest
+[INFO] Running com.campusoverflow.identity.domain.CourseTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.campusoverflow.identity.domain.CourseTest
+[INFO] Running com.campusoverflow.identity.domain.PasswordPolicyTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.campusoverflow.identity.domain.PasswordPolicyTest
+[INFO] Running com.campusoverflow.identity.domain.UserExtraTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.campusoverflow.identity.domain.UserExtraTest
+[INFO] Running com.campusoverflow.identity.domain.UserTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.campusoverflow.identity.domain.UserTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -------------< com.campusoverflow:co-identity-application >-------------
+[INFO] Building Identity 身份与认证 :: application（用例编排） 0.1.0-SNAPSHOT       [6/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-identity-application ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.15:prepare-agent (prepare-agent) @ co-identity-application ---
+[INFO] argLine set to -javaagent:C:\\Users\\27463\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.15\\org.jacoco.agent-0.8.15-runtime.jar=destfile=D:\\Environment\\cs2412-team02-campus-overflow\\backend\\co-identity\\co-identity-application\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-application ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-application\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-application\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-application ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 14 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-application ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-application\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-application ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 6 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.identity.application.AdminUserServiceTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\27463\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.245 s -- in com.campusoverflow.identity.application.AdminUserServiceTest
+[INFO] Running com.campusoverflow.identity.application.AuthenticationAuditServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.campusoverflow.identity.application.AuthenticationAuditServiceTest
+[INFO] Running com.campusoverflow.identity.application.CourseServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.146 s -- in com.campusoverflow.identity.application.CourseServiceTest
+[INFO] Running com.campusoverflow.identity.application.IdentityApiImplTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in com.campusoverflow.identity.application.IdentityApiImplTest
+[INFO] Running com.campusoverflow.identity.application.UserQueryServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.159 s -- in com.campusoverflow.identity.application.UserQueryServiceTest
+[INFO] Running com.campusoverflow.identity.application.UserRegistrationServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.060 s -- in com.campusoverflow.identity.application.UserRegistrationServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -----------< com.campusoverflow:co-identity-infrastructure >------------
+[INFO] Building Identity 身份与认证 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT [7/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-identity-infrastructure ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-infrastructure ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 14 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-infrastructure ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-infrastructure ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 5 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-infrastructure ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.identity.infrastructure.crypto.FieldEncryptorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.142 s -- in com.campusoverflow.identity.infrastructure.crypto.FieldEncryptorTest
+[INFO] Running com.campusoverflow.identity.infrastructure.security.BCryptPasswordHasherTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\27463\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.938 s -- in com.campusoverflow.identity.infrastructure.security.BCryptPasswordHasherTest
+[INFO] Running com.campusoverflow.identity.infrastructure.security.DbUserDetailsServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s -- in com.campusoverflow.identity.infrastructure.security.DbUserDetailsServiceTest
+[INFO] Running com.campusoverflow.identity.infrastructure.security.RedisLoginThrottleTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.354 s -- in com.campusoverflow.identity.infrastructure.security.RedisLoginThrottleTest
+[INFO] Running com.campusoverflow.identity.infrastructure.security.SecurityUserTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.083 s -- in com.campusoverflow.identity.infrastructure.security.SecurityUserTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -------------< com.campusoverflow:co-identity-interfaces >--------------
+[INFO] Building Identity 身份与认证 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT    [8/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-identity-interfaces ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-identity-interfaces ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-interfaces\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-identity-interfaces ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-identity-interfaces ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-identity\co-identity-interfaces\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-identity-interfaces ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-identity-interfaces ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.identity.interfaces.AdminUserControllerTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\27463\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.153 s -- in com.campusoverflow.identity.interfaces.AdminUserControllerTest
+[INFO] Running com.campusoverflow.identity.interfaces.AuthControllerTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.428 s -- in com.campusoverflow.identity.interfaces.AuthControllerTest
+[INFO] Running com.campusoverflow.identity.interfaces.CourseControllerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in com.campusoverflow.identity.interfaces.CourseControllerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ----------------------< com.campusoverflow:co-qa >----------------------
+[INFO] Building CampusOverflow :: Q&A 问答核心 0.1.0-SNAPSHOT                [9/28]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-qa ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --------------------< com.campusoverflow:co-qa-api >--------------------
+[INFO] Building Q&A 问答核心 :: api（发布语言） 0.1.0-SNAPSHOT                    [10/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-qa-api ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-api ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-qa\co-qa-api\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-qa\co-qa-api\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-api ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-qa\co-qa-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-qa-domain >-------------------
+[INFO] Building Q&A 问答核心 :: domain（纯 Java） 0.1.0-SNAPSHOT               [11/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-qa-domain ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.15:prepare-agent (prepare-agent) @ co-qa-domain ---
+[INFO] argLine set to -javaagent:C:\\Users\\27463\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.15\\org.jacoco.agent-0.8.15-runtime.jar=destfile=D:\\Environment\\cs2412-team02-campus-overflow\\backend\\co-qa\\co-qa-domain\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-domain ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-qa\co-qa-domain\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-qa\co-qa-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-domain ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-qa\co-qa-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-domain ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.qa.domain.AnswerBoundaryTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.259 s -- in com.campusoverflow.qa.domain.AnswerBoundaryTest
+[INFO] Running com.campusoverflow.qa.domain.AnswerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.campusoverflow.qa.domain.AnswerTest
+[INFO] Running com.campusoverflow.qa.domain.CommentBoundaryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in com.campusoverflow.qa.domain.CommentBoundaryTest
+[INFO] Running com.campusoverflow.qa.domain.QuestionTest
+[INFO] Running com.campusoverflow.qa.domain.QuestionTest$EditingAndDeleting
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.campusoverflow.qa.domain.QuestionTest$EditingAndDeleting
+[INFO] Running com.campusoverflow.qa.domain.QuestionTest$Accepting
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.campusoverflow.qa.domain.QuestionTest$Accepting
+[INFO] Running com.campusoverflow.qa.domain.QuestionTest$Posting
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in com.campusoverflow.qa.domain.QuestionTest$Posting
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.087 s -- in com.campusoverflow.qa.domain.QuestionTest
+[INFO] Running com.campusoverflow.qa.domain.VoteAndCommentTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.campusoverflow.qa.domain.VoteAndCommentTest
+[INFO] Running com.campusoverflow.qa.domain.VoteBoundaryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.campusoverflow.qa.domain.VoteBoundaryTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-qa-application >----------------
+[INFO] Building Q&A 问答核心 :: application（用例编排） 0.1.0-SNAPSHOT            [12/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-qa-application ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.15:prepare-agent (prepare-agent) @ co-qa-application ---
+[INFO] argLine set to -javaagent:C:\\Users\\27463\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.15\\org.jacoco.agent-0.8.15-runtime.jar=destfile=D:\\Environment\\cs2412-team02-campus-overflow\\backend\\co-qa\\co-qa-application\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-application ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-application ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-qa\co-qa-application\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.qa.application.command.AnswerAndVoteServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.415 s -- in com.campusoverflow.qa.application.command.AnswerAndVoteServiceTest
+[INFO] Running com.campusoverflow.qa.application.command.CommentServiceTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\27463\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.424 s -- in com.campusoverflow.qa.application.command.CommentServiceTest
+[INFO] Running com.campusoverflow.qa.application.command.QuestionCommandServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.237 s -- in com.campusoverflow.qa.application.command.QuestionCommandServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --------------< com.campusoverflow:co-qa-infrastructure >---------------
+[INFO] Building Q&A 问答核心 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT      [13/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-qa-infrastructure ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-infrastructure ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 17 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-infrastructure ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-qa\co-qa-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-qa-interfaces >-----------------
+[INFO] Building Q&A 问答核心 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT         [14/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-qa-interfaces ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-qa-interfaces ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-qa\co-qa-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-qa\co-qa-interfaces\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-qa-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-qa-interfaces ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-qa\co-qa-interfaces\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-qa-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-qa-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-reputation >------------------
+[INFO] Building CampusOverflow :: Reputation 声誉与激励 0.1.0-SNAPSHOT       [15/28]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-reputation ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-reputation-api >----------------
+[INFO] Building Reputation 声誉与激励 :: api（发布语言） 0.1.0-SNAPSHOT            [16/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-reputation-api ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-api ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-reputation\co-reputation-api\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-reputation\co-reputation-api\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-api ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-reputation\co-reputation-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --------------< com.campusoverflow:co-reputation-domain >---------------
+[INFO] Building Reputation 声誉与激励 :: domain（纯 Java） 0.1.0-SNAPSHOT       [17/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-reputation-domain ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.15:prepare-agent (prepare-agent) @ co-reputation-domain ---
+[INFO] argLine set to -javaagent:C:\\Users\\27463\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.15\\org.jacoco.agent-0.8.15-runtime.jar=destfile=D:\\Environment\\cs2412-team02-campus-overflow\\backend\\co-reputation\\co-reputation-domain\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-domain ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-reputation\co-reputation-domain\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-reputation\co-reputation-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-domain ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-reputation\co-reputation-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-domain ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.reputation.domain.AcademicTermTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.251 s -- in com.campusoverflow.reputation.domain.AcademicTermTest
+[INFO] Running com.campusoverflow.reputation.domain.BadgePolicyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in com.campusoverflow.reputation.domain.BadgePolicyTest
+[INFO] Running com.campusoverflow.reputation.domain.BountyAndAccountTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in com.campusoverflow.reputation.domain.BountyAndAccountTest
+[INFO] Running com.campusoverflow.reputation.domain.BountyLifecycleTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.campusoverflow.reputation.domain.BountyLifecycleTest
+[INFO] Running com.campusoverflow.reputation.domain.LedgerEntryTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in com.campusoverflow.reputation.domain.LedgerEntryTest
+[INFO] Running com.campusoverflow.reputation.domain.ReputationRulebookTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.215 s -- in com.campusoverflow.reputation.domain.ReputationRulebookTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ------------< com.campusoverflow:co-reputation-application >------------
+[INFO] Building Reputation 声誉与激励 :: application（用例编排） 0.1.0-SNAPSHOT    [18/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-reputation-application ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.15:prepare-agent (prepare-agent) @ co-reputation-application ---
+[INFO] argLine set to -javaagent:C:\\Users\\27463\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.15\\org.jacoco.agent-0.8.15-runtime.jar=destfile=D:\\Environment\\cs2412-team02-campus-overflow\\backend\\co-reputation\\co-reputation-application\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-application ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-reputation\co-reputation-application\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-reputation\co-reputation-application\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-application ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.reputation.application.BadgeServiceTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\27463\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.455 s -- in com.campusoverflow.reputation.application.BadgeServiceTest
+[INFO] Running com.campusoverflow.reputation.application.BountyServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.188 s -- in com.campusoverflow.reputation.application.BountyServiceTest
+[INFO] Running com.campusoverflow.reputation.application.LeaderboardServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.083 s -- in com.campusoverflow.reputation.application.LeaderboardServiceTest
+[INFO] Running com.campusoverflow.reputation.application.ReconciliationServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.campusoverflow.reputation.application.ReconciliationServiceTest
+[INFO] Running com.campusoverflow.reputation.application.ReputationEventHandlersTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in com.campusoverflow.reputation.application.ReputationEventHandlersTest
+[INFO] Running com.campusoverflow.reputation.application.ReputationLedgerServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.campusoverflow.reputation.application.ReputationLedgerServiceTest
+[INFO] Running com.campusoverflow.reputation.application.ReputationQueryServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.campusoverflow.reputation.application.ReputationQueryServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ----------< com.campusoverflow:co-reputation-infrastructure >-----------
+[INFO] Building Reputation 声誉与激励 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT [19/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-reputation-infrastructure ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-infrastructure ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 11 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-infrastructure ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-reputation\co-reputation-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------< com.campusoverflow:co-reputation-interfaces >-------------
+[INFO] Building Reputation 声誉与激励 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT [20/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-reputation-interfaces ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-reputation-interfaces ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-reputation\co-reputation-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-reputation\co-reputation-interfaces\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-reputation-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-reputation-interfaces ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-reputation\co-reputation-interfaces\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-reputation-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-reputation-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-discovery >-------------------
+[INFO] Building CampusOverflow :: Discovery 内容发现 0.1.0-SNAPSHOT         [21/28]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-discovery ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------------< com.campusoverflow:co-discovery-api >-----------------
+[INFO] Building Discovery 内容发现 :: api（发布语言） 0.1.0-SNAPSHOT              [22/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-discovery-api ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-api ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-discovery\co-discovery-api\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-discovery\co-discovery-api\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-api ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-discovery\co-discovery-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ---------------< com.campusoverflow:co-discovery-domain >---------------
+[INFO] Building Discovery 内容发现 :: domain（纯 Java） 0.1.0-SNAPSHOT         [23/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-discovery-domain ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.15:prepare-agent (prepare-agent) @ co-discovery-domain ---
+[INFO] argLine set to -javaagent:C:\\Users\\27463\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.15\\org.jacoco.agent-0.8.15-runtime.jar=destfile=D:\\Environment\\cs2412-team02-campus-overflow\\backend\\co-discovery\\co-discovery-domain\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-domain ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-discovery\co-discovery-domain\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-discovery\co-discovery-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-domain ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-discovery\co-discovery-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-domain ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.discovery.domain.DiscoveryDomainTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.304 s -- in com.campusoverflow.discovery.domain.DiscoveryDomainTest
+[INFO] Running com.campusoverflow.discovery.domain.notification.NotificationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.campusoverflow.discovery.domain.notification.NotificationTest
+[INFO] Running com.campusoverflow.discovery.domain.search.SearchModelTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.campusoverflow.discovery.domain.search.SearchModelTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ------------< com.campusoverflow:co-discovery-application >-------------
+[INFO] Building Discovery 内容发现 :: application（用例编排） 0.1.0-SNAPSHOT      [24/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-discovery-application ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.15:prepare-agent (prepare-agent) @ co-discovery-application ---
+[INFO] argLine set to -javaagent:C:\\Users\\27463\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.15\\org.jacoco.agent-0.8.15-runtime.jar=destfile=D:\\Environment\\cs2412-team02-campus-overflow\\backend\\co-discovery\\co-discovery-application\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-application ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-discovery\co-discovery-application\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-discovery\co-discovery-application\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-application ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.discovery.application.DiscoveryApplicationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.344 s -- in com.campusoverflow.discovery.application.DiscoveryApplicationTest
+[INFO] Running com.campusoverflow.discovery.application.NotificationProjectorTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\27463\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.000 s -- in com.campusoverflow.discovery.application.NotificationProjectorTest
+[INFO] Running com.campusoverflow.discovery.application.NotificationServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in com.campusoverflow.discovery.application.NotificationServiceTest
+[INFO] Running com.campusoverflow.discovery.application.SearchIndexProjectorIdempotencyTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.campusoverflow.discovery.application.SearchIndexProjectorIdempotencyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -----------< com.campusoverflow:co-discovery-infrastructure >-----------
+[INFO] Building Discovery 内容发现 :: infrastructure（持久化与适配器） 0.1.0-SNAPSHOT [25/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-discovery-infrastructure ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-infrastructure ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-infrastructure ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-discovery\co-discovery-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] -------------< com.campusoverflow:co-discovery-interfaces >-------------
+[INFO] Building Discovery 内容发现 :: interfaces（REST 接口层） 0.1.0-SNAPSHOT   [26/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-discovery-interfaces ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-discovery-interfaces ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-discovery\co-discovery-interfaces\src\main\resources
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-discovery\co-discovery-interfaces\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-discovery-interfaces ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-discovery-interfaces ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-discovery\co-discovery-interfaces\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-discovery-interfaces ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-discovery-interfaces ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------------< com.campusoverflow:co-bootstrap >-------------------
+[INFO] Building CampusOverflow :: Bootstrap（启动装配） 0.1.0-SNAPSHOT        [27/28]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-bootstrap ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.15:prepare-agent (prepare-agent) @ co-bootstrap ---
+[INFO] argLine set to -javaagent:C:\\Users\\27463\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.15\\org.jacoco.agent-0.8.15-runtime.jar=destfile=D:\\Environment\\cs2412-team02-campus-overflow\\backend\\co-bootstrap\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ co-bootstrap ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ co-bootstrap ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 15 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ co-bootstrap ---
+[INFO] skip non existing resourceDirectory D:\Environment\cs2412-team02-campus-overflow\backend\co-bootstrap\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ co-bootstrap ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ co-bootstrap ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusoverflow.bootstrap.outbox.OutboxFailureClassifierTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.222 s -- in com.campusoverflow.bootstrap.outbox.OutboxFailureClassifierTest
+[INFO] Running com.campusoverflow.SchemaMigrationContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.170 s -- in com.campusoverflow.SchemaMigrationContractTest
+[INFO] Running com.campusoverflow.architecture.ArchitectureTest
+16:00:28.421 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.10
+16:00:32.117 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.10
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.795 s -- in com.campusoverflow.architecture.ArchitectureTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -------------------< com.campusoverflow:co-coverage >-------------------
+[INFO] Building CampusOverflow :: Coverage Aggregator 0.1.0-SNAPSHOT    [28/28]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.3.0:check (checkstyle-validate) @ co-coverage ---
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.15:prepare-agent (prepare-agent) @ co-coverage ---
+[INFO] argLine set to -javaagent:C:\\Users\\27463\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.15\\org.jacoco.agent-0.8.15-runtime.jar=destfile=D:\\Environment\\cs2412-team02-campus-overflow\\backend\\co-coverage\\target\\jacoco.exec
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for CampusOverflow :: Parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] CampusOverflow :: Parent ........................... SUCCESS [02:34 min]
+[INFO] CampusOverflow :: Shared Kernel .................... SUCCESS [  5.250 s]
+[INFO] CampusOverflow :: Identity 身份与认证 ................... SUCCESS [  0.062 s]
+[INFO] Identity 身份与认证 :: api（发布语言） ........................ SUCCESS [  0.252 s]
+[INFO] Identity 身份与认证 :: domain（纯 Java） ................... SUCCESS [ 11.539 s]
+[INFO] Identity 身份与认证 :: application（用例编排） ................ SUCCESS [  9.679 s]
+[INFO] Identity 身份与认证 :: infrastructure（持久化与适配器） .......... SUCCESS [  7.125 s]
+[INFO] Identity 身份与认证 :: interfaces（REST 接口层） ............. SUCCESS [  6.715 s]
+[INFO] CampusOverflow :: Q&A 问答核心 ......................... SUCCESS [  0.086 s]
+[INFO] Q&A 问答核心 :: api（发布语言） .............................. SUCCESS [  0.178 s]
+[INFO] Q&A 问答核心 :: domain（纯 Java） ......................... SUCCESS [  2.547 s]
+[INFO] Q&A 问答核心 :: application（用例编排） ...................... SUCCESS [  4.085 s]
+[INFO] Q&A 问答核心 :: infrastructure（持久化与适配器） ................ SUCCESS [  2.484 s]
+[INFO] Q&A 问答核心 :: interfaces（REST 接口层） ................... SUCCESS [  0.235 s]
+[INFO] CampusOverflow :: Reputation 声誉与激励 ................. SUCCESS [  0.050 s]
+[INFO] Reputation 声誉与激励 :: api（发布语言） ...................... SUCCESS [  0.200 s]
+[INFO] Reputation 声誉与激励 :: domain（纯 Java） ................. SUCCESS [  2.158 s]
+[INFO] Reputation 声誉与激励 :: application（用例编排） .............. SUCCESS [  3.727 s]
+[INFO] Reputation 声誉与激励 :: infrastructure（持久化与适配器） ........ SUCCESS [  1.201 s]
+[INFO] Reputation 声誉与激励 :: interfaces（REST 接口层） ........... SUCCESS [  0.149 s]
+[INFO] CampusOverflow :: Discovery 内容发现 ................... SUCCESS [  0.037 s]
+[INFO] Discovery 内容发现 :: api（发布语言） ........................ SUCCESS [  0.079 s]
+[INFO] Discovery 内容发现 :: domain（纯 Java） ................... SUCCESS [  1.879 s]
+[INFO] Discovery 内容发现 :: application（用例编排） ................ SUCCESS [  3.200 s]
+[INFO] Discovery 内容发现 :: infrastructure（持久化与适配器） .......... SUCCESS [  0.175 s]
+[INFO] Discovery 内容发现 :: interfaces（REST 接口层） ............. SUCCESS [  0.123 s]
+[INFO] CampusOverflow :: Bootstrap（启动装配） .................. SUCCESS [ 14.922 s]
+[INFO] CampusOverflow :: Coverage Aggregator .............. SUCCESS [  0.080 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  03:53 min
+[INFO] Finished at: 2026-12-06T16:00:32+08:00
+[INFO] ------------------------------------------------------------------------

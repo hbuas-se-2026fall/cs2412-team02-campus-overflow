@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class RedisViewCounter implements ViewCounter {
 
-    private static final Logger log = LoggerFactory.getLogger(RedisViewCounter.class);
+    private static final Logger LOG = LoggerFactory.getLogger(RedisViewCounter.class);
     static final String PENDING = "qa:views:pending";
 
     private final StringRedisTemplate redis;
@@ -34,7 +34,7 @@ public class RedisViewCounter implements ViewCounter {
         try {
             redis.opsForHash().increment(PENDING, String.valueOf(questionId), 1);
         } catch (RuntimeException e) {
-            log.warn("浏览计数写入 Redis 失败，已降级忽略: {}", e.getMessage());
+            LOG.warn("浏览计数写入 Redis 失败，已降级忽略: {}", e.getMessage());
         }
     }
 
@@ -53,7 +53,7 @@ public class RedisViewCounter implements ViewCounter {
             jdbc.batchUpdate("UPDATE qa_question SET view_count = view_count + ? WHERE id = ?", args);
             redis.delete(flushing);
         } catch (RuntimeException e) {
-            log.warn("浏览计数落库失败，将在下个周期重试: {}", e.getMessage());
+            LOG.warn("浏览计数落库失败，将在下个周期重试: {}", e.getMessage());
         }
     }
 }

@@ -24,9 +24,9 @@ public class User {
     private static final Pattern EMAIL = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
 
     private Long id;
-    private final String username;
+    private final String userNameVal;
     private final String displayName;
-    private final String email;
+    private final String userEmail;
     private final String passwordHash;
     private Role role;
     private UserStatus status;
@@ -36,12 +36,12 @@ public class User {
     private final Instant createdAt;
     private final long version;
 
-    private User(Long id, String username, String displayName, String email, String passwordHash, Role role,
+    private User(Long id, String userNameVal, String displayName, String userEmail, String passwordHash, Role role,
                  UserStatus status, boolean verified, String college, String className, Instant createdAt, long version) {
         this.id = id;
-        this.username = username;
+        this.userNameVal = userNameVal;
         this.displayName = displayName;
-        this.email = email;
+        this.userEmail = userEmail;
         this.passwordHash = passwordHash;
         this.role = role;
         this.status = status;
@@ -161,9 +161,9 @@ public class User {
     }
 
     public Long id() { return id; }
-    public String username() { return username; }
+    public String username() { return userNameVal; }
     public String displayName() { return displayName; }
-    public String email() { return email; }
+    public String email() { return userEmail; }
     public String passwordHash() { return passwordHash; }
     public Role role() { return role; }
     public UserStatus status() { return status; }

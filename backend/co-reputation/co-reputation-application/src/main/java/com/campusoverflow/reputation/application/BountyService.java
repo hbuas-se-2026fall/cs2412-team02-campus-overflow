@@ -1,7 +1,6 @@
 package com.campusoverflow.reputation.application;
 
 import com.campusoverflow.identity.api.IdentityApi;
-import com.campusoverflow.identity.api.UserSummary;
 import com.campusoverflow.qa.api.QaQueryApi;
 import com.campusoverflow.qa.api.QuestionRef;
 import com.campusoverflow.reputation.api.event.BountyAwardedEvent;
@@ -12,8 +11,8 @@ import com.campusoverflow.reputation.domain.BountyRepository;
 import com.campusoverflow.reputation.domain.ReputationAccount;
 import com.campusoverflow.reputation.domain.ReputationAccountRepository;
 import com.campusoverflow.reputation.domain.ReputationReason;
+import com.campusoverflow.reputation.domain.ReputationRulebook;
 import com.campusoverflow.shared.audit.AuditTrail;
-import com.campusoverflow.shared.domain.ConflictException;
 import com.campusoverflow.shared.domain.NotFoundException;
 import com.campusoverflow.shared.event.EventIds;
 import com.campusoverflow.shared.event.IntegrationEventPublisher;
@@ -54,32 +53,96 @@ public class BountyService {
 
     @Transactional
     public long open(Actor actor, long questionId, int points, int days) {
-        // TODO(S3)：实现 BountyService.open——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：BountyService.open 尚未实现");
+        QuestionRef question = qa.findQuestion(questionId)
+                .orElseThrow(() -> new NotFoundException("REP-4001", "问题不存在"));
+        boolean manages = identity.canManageCourse(actor.userId(), question.courseId());
+        Instant now = clock.instant();
+
+        Bounty bounty = Bounty.open(questionId, !question.deleted() && question.acceptedAnswerId() == null,
+                actor, manages, points, days, now);
+        bounty = bounties.save(bounty);
+
+        ReputationAccount sponsor = accounts.findByUserId(actor.userId())
+                .orElseGet(() -> ReputationAccount.open(actor.userId(), ReputationRulebook.initialPoints(actor.role())));
+        sponsor.freezePoints(points);
+        accounts.save(sponsor);
+
+        events.publish(new BountyOpenedEvent(EventIds.next(), now, bounty.id(), questionId, actor.userId(),
+                points, bounty.expiresAt()));
+        audit.record("BOUNTY_OPEN", actor.userId(), "BOUNTY", String.valueOf(bounty.id()),
+                "questionId=" + questionId + ",points=" + points);
+        return bounty.id();
     }
 
     /** 由 AnswerAccepted 事件触发（在处理器事务内）。幂等：悬赏已结束则直接返回。 */
     @Transactional(propagation = Propagation.MANDATORY)
     public void settleOnAccept(long questionId, long answerId, long winnerId, String sourceEventId) {
-        // TODO(S3)：实现 BountyService.settleOnAccept——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：BountyService.settleOnAccept 尚未实现");
+        Optional<Bounty> found = bounties.findOpenByQuestion(questionId);
+        if (found.isEmpty()) {
+            return;
+        }
+        Bounty bounty = found.get();
+        Instant now = clock.instant();
+
+        // 自问自答被采纳：悬赏不能发给自己，直接关闭并退款
+        if (winnerId == bounty.sponsorId()) {
+            closeAndRefund(bounty, now);
+            return;
+        }
+
+        bounty.award(answerId, winnerId, now);
+        bounties.save(bounty);
+
+        ReputationAccount sponsor = accounts.findByUserId(bounty.sponsorId())
+                .orElseThrow(() -> new NotFoundException("REP-4002", "悬赏发起人账户不存在"));
+        sponsor.spendFrozen(bounty.points());
+        accounts.save(sponsor);
+
+        ledgerService.record(winnerId, sourceEventId + ":bounty:" + bounty.id(), ReputationReason.BOUNTY_AWARDED,
+                bounty.points(), "BOUNTY", bounty.id());
+        events.publish(new BountyAwardedEvent(EventIds.next(), now, bounty.id(), questionId, bounty.sponsorId(),
+                winnerId, bounty.points()));
+        audit.record("BOUNTY_AWARDED", winnerId, "BOUNTY", String.valueOf(bounty.id()),
+                "questionId=" + questionId + ",points=" + bounty.points());
     }
 
     /** 到期未采纳的悬赏：关闭并退回冻结积分。由定时任务调用。 */
     @Transactional
     public int expireDue() {
-        // TODO(S3)：实现 BountyService.expireDue——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：BountyService.expireDue 尚未实现");
+        Instant now = clock.instant();
+        List<Bounty> due = bounties.findDue(now, 100);
+        int closed = 0;
+        for (Bounty bounty : due) {
+            closeAndRefund(bounty, now);
+            closed++;
+        }
+        return closed;
     }
 
     @Transactional(readOnly = true)
     public Optional<BountyView> latest(long questionId) {
-        // TODO(S3)：实现 BountyService.latest——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：BountyService.latest 尚未实现");
+        return bounties.findLatestByQuestion(questionId).map(bounty -> {
+            String sponsorName = identity.findUser(bounty.sponsorId())
+                    .map(user -> user.displayName())
+                    .orElse("用户" + bounty.sponsorId());
+            return new BountyView(bounty.id(), bounty.questionId(), bounty.sponsorId(), sponsorName,
+                    bounty.points(), bounty.status().name(), bounty.createdAt(), bounty.expiresAt(),
+                    bounty.winnerId(), bounty.answerId());
+        });
     }
 
-    private void closeAndRefund(Bounty bounty, ReputationAccount sponsor, Instant now) {
-        // TODO(S3)：实现 BountyService.closeAndRefund——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：BountyService.closeAndRefund 尚未实现");
+    private void closeAndRefund(Bounty bounty, Instant now) {
+        bounty.close(now);
+        bounties.save(bounty);
+
+        ReputationAccount sponsor = accounts.findByUserId(bounty.sponsorId())
+                .orElseThrow(() -> new NotFoundException("REP-4002", "悬赏发起人账户不存在"));
+        sponsor.refundFrozen(bounty.points());
+        accounts.save(sponsor);
+
+        events.publish(new BountyClosedEvent(EventIds.next(), now, bounty.id(), bounty.questionId(),
+                bounty.sponsorId(), bounty.points()));
+        audit.record("BOUNTY_CLOSED", bounty.sponsorId(), "BOUNTY", String.valueOf(bounty.id()),
+                "questionId=" + bounty.questionId() + ",refunded=" + bounty.points());
     }
 }

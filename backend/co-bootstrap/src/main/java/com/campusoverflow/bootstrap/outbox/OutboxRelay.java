@@ -35,7 +35,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Component
 public class OutboxRelay {
 
-    private static final Logger log = LoggerFactory.getLogger(OutboxRelay.class);
+    private static final Logger LOG = LoggerFactory.getLogger(OutboxRelay.class);
     private static final Duration LEASE = Duration.ofSeconds(30);
 
     private final JdbcTemplate jdbc;
@@ -49,6 +49,7 @@ public class OutboxRelay {
     private final String instanceId = UUID.randomUUID().toString().substring(0, 8);
     private final Counter published;
     private final Counter failed;
+    private final Counter deadLettered;
 
     private record Row(long id, String eventId, String type, String payload) {
     }
@@ -67,6 +68,7 @@ public class OutboxRelay {
         this.maxAttempts = maxAttempts;
         this.published = registry.counter("co_outbox_published_total");
         this.failed = registry.counter("co_outbox_failed_total");
+        this.deadLettered = registry.counter("co_outbox_dead_lettered_total");
         Gauge.builder("co_outbox_backlog", this, r -> r.count("attempts < " + maxAttempts)).register(registry);
         Gauge.builder("co_outbox_dead_letters", this, r -> r.count("attempts >= " + maxAttempts)).register(registry);
     }
@@ -117,12 +119,24 @@ public class OutboxRelay {
         } catch (Exception e) {
             failed.increment();
             Integer attempts = jdbc.queryForObject("SELECT attempts FROM outbox_event WHERE id = ?", Integer.class, row.id());
+            String error = String.valueOf(e.getMessage());
+
+            if (OutboxFailureClassifier.isPermanent(e)) {
+                // 永久失败（事件类不存在 / 订阅方未实现 / 载荷损坏）：立即进入死信，
+                // 继续处理本批后续事件，避免一个坏事件长期阻塞整个发件箱。
+                String deadLetter = "DEAD_LETTER: " + error;
+                jdbc.update("UPDATE outbox_event SET attempts = ?, locked_until = NULL, last_error = ? WHERE id = ?",
+                        maxAttempts, deadLetter.length() > 500 ? deadLetter.substring(0, 500) : deadLetter, row.id());
+                deadLettered.increment();
+                LOG.error("事件永久失败，已进入死信并继续投递后续事件 id={} type={}: {}", row.id(), row.type(), error);
+                return true;
+            }
+
             int next = (attempts == null ? 0 : attempts) + 1;
             Instant retryAt = clock.instant().plusSeconds(Math.min(1L << Math.min(next, 8), 300));
-            String error = String.valueOf(e.getMessage());
             jdbc.update("UPDATE outbox_event SET attempts = ?, locked_until = ?, last_error = ? WHERE id = ?",
                     next, UtcTime.toDb(retryAt), error.length() > 500 ? error.substring(0, 500) : error, row.id());
-            log.warn("事件投递失败 id={} type={} attempts={}: {}", row.id(), row.type(), next, error);
+            LOG.warn("事件投递失败 id={} type={} attempts={}: {}", row.id(), row.type(), next, error);
             return false;
         }
     }
@@ -141,7 +155,7 @@ public class OutboxRelay {
     public void cleanup() {
         int n = jdbc.update("DELETE FROM outbox_event WHERE published_at IS NOT NULL AND published_at < ?",
                 UtcTime.toDb(clock.instant().minus(Duration.ofDays(7))));
-        log.info("清理已投递的发件箱事件 {} 条", n);
+        LOG.info("清理已投递的发件箱事件 {} 条", n);
     }
 
     private double count(String condition) {

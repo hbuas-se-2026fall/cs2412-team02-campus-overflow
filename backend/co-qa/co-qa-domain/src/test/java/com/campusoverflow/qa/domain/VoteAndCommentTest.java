@@ -35,8 +35,10 @@ class VoteAndCommentTest {
         assertThat(reply.parentId()).isEqualTo(1L);
 
         assertThatThrownBy(() -> Comment.post(TargetType.ANSWER, 50, 10, 1, reply, "再回复一层", NOW))
-                .isInstanceOf(BusinessRuleException.class);
+                .isInstanceOfSatisfying(BusinessRuleException.class,
+                        ex -> assertThat(ex.code()).isEqualTo("QA-1007"));
         assertThatThrownBy(() -> Comment.post(TargetType.QUESTION, 10, 10, 1, top, "挂错位置的回复", NOW))
-                .isInstanceOf(BusinessRuleException.class);
+                .isInstanceOfSatisfying(BusinessRuleException.class,
+                        ex -> assertThat(ex.code()).isEqualTo("QA-1008"));
     }
 }

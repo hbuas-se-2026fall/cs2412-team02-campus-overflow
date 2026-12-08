@@ -1,21 +1,33 @@
-import { useEffect, useState } from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { APP_NAME } from '@/shared/lib/app';
-import { AuthProvider, useAuth } from './auth';
-import { api } from './api';
-import { QuestionListPage } from './pages/QuestionListPage';
-import { QuestionDetailPage } from './pages/QuestionDetailPage';
-import { AskPage } from './pages/AskPage';
-import { LoginPage } from './pages/LoginPage';
-import { LeaderboardPage } from './pages/LeaderboardPage';
-import { NotificationsPage } from './pages/NotificationsPage';
+import { useEffect } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useAuthStore } from '@/features/auth/state/authStore';
+import { LeaderboardPage } from '@/pages/LeaderboardPage';
+import { LoginPage } from '@/pages/LoginPage';
+import { NewQuestionPage } from '@/pages/NewQuestionPage';
+import { NotificationsPage } from '@/pages/NotificationsPage';
+import { ProfilePage } from '@/pages/ProfilePage';
+import { QuestionDetailPage } from '@/pages/QuestionDetailPage';
+import { QuestionListPage } from '@/pages/QuestionListPage';
+import { RegisterPage } from '@/pages/RegisterPage';
+import { SearchPage } from '@/pages/SearchPage';
+import { AppShell } from '@/shared/ui/AppShell';
+import { RequireAuth } from '@/shared/ui/RequireAuth';
 
-function Header() {
-  const { me, logout } = useAuth();
-  const navigate = useNavigate();
-  const [unread, setUnread] = useState(0);
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
+function AuthBootstrap() {
+  const restore = useAuthStore((state) => state.restore);
   useEffect(() => {
+<<<<<<< HEAD
     if (!me) return;
     const load = () =>
       api
@@ -61,10 +73,16 @@ function RequireAuth({ children }: { children: JSX.Element }) {
   const { me, loading } = useAuth();
   if (loading) return <p className="muted">加载中…</p>;
   return me ? children : <Navigate to="/login" replace />;
+=======
+    void restore();
+  }, [restore]);
+  return null;
+>>>>>>> develop
 }
 
 export function App() {
   return (
+<<<<<<< HEAD
     <BrowserRouter>
       <AuthProvider>
         <Header />
@@ -94,5 +112,46 @@ export function App() {
         </main>
       </AuthProvider>
     </BrowserRouter>
+=======
+    <QueryClientProvider client={queryClient}>
+      <AuthBootstrap />
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route element={<AppShell />}>
+          <Route index element={<Navigate to="/questions" replace />} />
+          <Route path="/questions" element={<QuestionListPage />} />
+          <Route
+            path="/questions/new"
+            element={
+              <RequireAuth>
+                <NewQuestionPage />
+              </RequireAuth>
+            }
+          />
+          <Route path="/questions/:id" element={<QuestionDetailPage />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route
+            path="/profile"
+            element={
+              <RequireAuth>
+                <ProfilePage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <RequireAuth>
+                <NotificationsPage />
+              </RequireAuth>
+            }
+          />
+          <Route path="*" element={<Navigate to="/questions" replace />} />
+        </Route>
+      </Routes>
+    </QueryClientProvider>
+>>>>>>> develop
   );
 }

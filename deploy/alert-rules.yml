@@ -1,0 +1,46 @@
+groups:
+  - name: campus-overflow
+    rules:
+      - alert: OutboxBacklogHigh
+        expr: co_outbox_backlog > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "发件箱积压超过 100 条"
+          description: "co_outbox_backlog={{ $value }}，检查 OutboxRelay 与下游订阅者。"
+
+      - alert: OutboxDeadLetters
+        expr: co_outbox_dead_letters > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "存在死信事件"
+          description: "co_outbox_dead_letters={{ $value }}，需人工修复订阅者后重放。"
+
+      - alert: Http5xxRateHigh
+        expr: |
+          (sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) or vector(0))
+          /
+          clamp_min(sum(rate(http_server_requests_seconds_count[5m])), 0.001)
+          > 0.01
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTP 5xx 比例超过 1%"
+          description: "当前 5xx 比例 {{ $value | humanizePercentage }}。"
+
+      - alert: HttpP95LatencyHigh
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(http_server_requests_seconds_bucket{uri=~"/api/.*"}) by (le)
+          ) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "接口 P95 延迟超过 500ms"
+          description: "P95={{ $value }}s，检查慢 SQL、发件箱或下游服务。"
