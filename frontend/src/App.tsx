@@ -6,6 +6,7 @@ import { LeaderboardPage } from '@/pages/LeaderboardPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NewQuestionPage } from '@/pages/NewQuestionPage';
 import { NotificationsPage } from '@/pages/NotificationsPage';
+import { ProfilePage } from '@/pages/ProfilePage';
 import { QuestionDetailPage } from '@/pages/QuestionDetailPage';
 import { QuestionListPage } from '@/pages/QuestionListPage';
 import { RegisterPage } from '@/pages/RegisterPage';
@@ -52,6 +53,14 @@ export function App() {
           <Route path="/questions/:id" element={<QuestionDetailPage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route
+            path="/profile"
+            element={
+              <RequireAuth>
+                <ProfilePage />
+              </RequireAuth>
+            }
+          />
           <Route
             path="/notifications"
             element={
