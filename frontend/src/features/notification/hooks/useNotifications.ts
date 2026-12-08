@@ -19,11 +19,13 @@ export function useNotificationList(page: number, size: number) {
   });
 }
 
-export function useUnreadCount() {
+export function useUnreadCount(enabled = true) {
   return useQuery({
     queryKey: notificationKeys.unread(),
     queryFn: fetchUnreadCount,
     refetchInterval: 30_000,
+    enabled,
+    retry: false,
   });
 }
 
