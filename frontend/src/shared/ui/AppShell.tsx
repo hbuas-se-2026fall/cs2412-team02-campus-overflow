@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Badge, Button, Layout, Menu, Typography } from 'antd';
+import { useEffect, useState } from 'react';
+import { Avatar, Badge, Button, Dropdown, Layout, Menu, Space, Typography } from 'antd';
 import type { MenuProps } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useAuthStore } from '@/features/auth/state/authStore';
 import { useUnreadCount } from '@/features/notification/hooks/useNotifications';
 import { APP_NAME } from '@/shared/lib/app';
 
@@ -11,20 +12,35 @@ export function AppShell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(false);
-  const unreadQuery = useUnreadCount();
+  const status = useAuthStore((state) => state.status);
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+  const unreadQuery = useUnreadCount(status === 'authenticated');
   const unread = unreadQuery.data ?? 0;
+
+  useEffect(() => {
+    const onUnauthorized = (event: Event) => {
+      const detail = (event as CustomEvent<{ from?: string }>).detail;
+      navigate('/login', { replace: true, state: { from: detail?.from ?? '/questions' } });
+    };
+    window.addEventListener('campusoverflow:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('campusoverflow:unauthorized', onUnauthorized);
+  }, [navigate]);
 
   const selectedKey = pathname.startsWith('/search')
     ? '/search'
-    : pathname.startsWith('/notifications')
-      ? '/notifications'
-      : pathname.startsWith('/questions/new')
-        ? '/questions/new'
-        : '/questions';
+    : pathname.startsWith('/leaderboard')
+      ? '/leaderboard'
+      : pathname.startsWith('/notifications')
+        ? '/notifications'
+        : pathname.startsWith('/questions/new')
+          ? '/questions/new'
+          : '/questions';
 
   const menuItems: MenuProps['items'] = [
     { key: '/questions', label: '问题列表' },
     { key: '/search', label: '搜索问题' },
+    { key: '/leaderboard', label: '排行榜' },
     {
       key: '/notifications',
       label: (
@@ -37,6 +53,22 @@ export function AppShell() {
     { key: '/questions/new', label: '我要提问' },
   ];
 
+  const userMenu: MenuProps = {
+    items: [
+      { key: '/profile', label: '我的主页' },
+      { type: 'divider' },
+      { key: 'logout', label: '退出登录' },
+    ],
+    onClick: async ({ key }) => {
+      if (key === 'logout') {
+        await logout();
+        navigate('/login', { replace: true });
+        return;
+      }
+      navigate(key);
+    },
+  };
+
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Header style={{ display: 'flex', alignItems: 'center', gap: 16, paddingInline: 24 }}>
@@ -45,9 +77,30 @@ export function AppShell() {
         </Typography.Title>
         <Typography.Text style={{ color: 'rgba(255, 255, 255, 0.65)' }}>校园技术问答</Typography.Text>
         <div style={{ flex: 1 }} />
-        <Button type="primary" onClick={() => navigate('/questions/new')}>
-          我要提问
-        </Button>
+        {status === 'authenticated' && user ? (
+          <Space size={12}>
+            <Button type="primary" onClick={() => navigate('/questions/new')}>
+              我要提问
+            </Button>
+            <Dropdown menu={userMenu} placement="bottomRight">
+              <Button type="text" style={{ color: '#fff' }}>
+                <Space size={8}>
+                  <Avatar size="small" style={{ background: '#1677ff' }}>
+                    {user.displayName.slice(0, 1)}
+                  </Avatar>
+                  {user.displayName}
+                </Space>
+              </Button>
+            </Dropdown>
+          </Space>
+        ) : (
+          <Space size={12}>
+            <Button onClick={() => navigate('/login')}>登录</Button>
+            <Button type="primary" onClick={() => navigate('/register')}>
+              注册
+            </Button>
+          </Space>
+        )}
       </Header>
       <Layout>
         <Sider

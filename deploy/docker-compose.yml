@@ -72,10 +72,12 @@ services:
       redis: { condition: service_healthy }
     ports: ["8080:8080"]
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
+      # 运行时镜像（debian:bookworm-slim）里只装了 curl，没有 wget
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/readiness"]
       interval: 10s
       timeout: 5s
       retries: 30
+      start_period: 90s
 
   nginx:
     image: ${WEB_IMAGE:-campus-overflow-nginx:local}

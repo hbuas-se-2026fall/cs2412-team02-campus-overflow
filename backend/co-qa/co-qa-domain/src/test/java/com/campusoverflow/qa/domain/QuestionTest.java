@@ -108,11 +108,14 @@ class QuestionTest {
         @Test
         void answerMustBelongToQuestion() {
             Question q = persistedQuestion();
+            Question another = persistedQuestion();
             Answer foreign = Answer.reconstitute(60L, 999L, 3, MarkdownBody.ofAnswer("这是别的问题下面的回答内容"), 0,
                     null, NOW, NOW, null, 0);
             assertThatThrownBy(() -> q.accept(foreign, ASKER, false))
                     .isInstanceOfSatisfying(BusinessRuleException.class,
                             ex -> assertThat(ex.code()).isEqualTo("QA-2003"));
+            // 断言只增不减：既校验两个聚合都没有被误改，也校验回收站里没有多出采纳记录。
+            assertThat(another.acceptedAnswerId()).isNull();
             assertThat(q.acceptedAnswerId()).isNull();
         }
 

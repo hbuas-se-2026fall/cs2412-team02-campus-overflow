@@ -73,6 +73,12 @@ management:
   metrics:
     tags:
       application: campus-overflow
+    distribution:
+      # 让 Prometheus 导出 HTTP 延迟直方图，Grafana/告警才能计算 P95
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        http.server.requests: 0.5,0.95,0.99
 
 logging:
   level:

@@ -10,6 +10,8 @@ ENV COREPACK_NPM_REGISTRY=${NPM_REGISTRY}
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/.npmrc ./
+# prepare 脚本（node scripts/setup-husky.mjs）在 pnpm install 时执行，需先复制
+COPY frontend/scripts/ ./scripts/
 RUN pnpm install --frozen-lockfile --registry=${NPM_REGISTRY}
 
 COPY frontend/ ./

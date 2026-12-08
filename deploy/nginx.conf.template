@@ -63,6 +63,11 @@ server {
         try_files $uri =404;
     }
 
+    location = /index.html {
+        add_header Cache-Control "no-store, must-revalidate";
+        expires off;
+    }
+
     # SPA 前端：找不到文件时回退到 index.html，交给前端路由
     location / {
         try_files $uri $uri/ /index.html;

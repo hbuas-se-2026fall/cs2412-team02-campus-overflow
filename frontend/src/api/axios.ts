@@ -1,6 +1,12 @@
 import axios, { AxiosError } from 'axios';
 import type { ProblemDetail } from './types';
 
+declare module 'axios' {
+  export interface AxiosRequestConfig {
+    skipAuthRedirect?: boolean;
+  }
+}
+
 /** 后端以 RFC 9457 Problem Details 返回错误，这里统一转成带业务码的异常 */
 export class ApiError extends Error {
   constructor(
@@ -51,6 +57,10 @@ api.interceptors.response.use(
   (err: AxiosError<ProblemDetail>) => {
     if (err.response) {
       const data = err.response.data;
+      if (err.response.status === 401 && !err.config?.skipAuthRedirect) {
+        const from = `${window.location.pathname}${window.location.search}`;
+        window.dispatchEvent(new CustomEvent('campusoverflow:unauthorized', { detail: { from } }));
+      }
       throw new ApiError(
         err.response.status,
         data?.code ?? 'SYS-000',
