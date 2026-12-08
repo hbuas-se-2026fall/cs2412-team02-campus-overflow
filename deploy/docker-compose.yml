@@ -1,21 +1,41 @@
+# 一键启动完整环境（含监控 prometheus + grafana）：
+#   docker compose -f deploy/docker-compose.yml --profile observability up -d --build
+# 仅启动应用（不含监控，用于本地 E2E 手工测试）：
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#
+# 统一约定：
+#   后端服务名 app，前端网关服务名 nginx；后端 8080，MySQL 3306，Redis 6379。
+#   环境变量统一为 DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD、
+#   REDIS_HOST/REDIS_PORT/REDIS_PASSWORD、BACKEND_URL、SERVER_PORT（见 deploy/.env.example）。
 name: campus-overflow
+
+x-app-environment: &app-environment
+  SERVER_PORT: "8080"
+  DB_HOST: "${DB_HOST:-mysql}"
+  DB_PORT: "${DB_PORT:-3306}"
+  DB_NAME: "${DB_NAME:-campus_overflow}"
+  DB_USER: "${DB_USER:-campus}"
+  DB_PASSWORD: "${DB_PASSWORD:-campus_dev_pwd}"
+  REDIS_HOST: "${REDIS_HOST:-redis}"
+  REDIS_PORT: "${REDIS_PORT:-6379}"
+  REDIS_PASSWORD: "${REDIS_PASSWORD:-campus_dev_pwd}"
 
 services:
   mysql:
     image: mysql:8.0.39
+    container_name: co-mysql
     restart: unless-stopped
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
-      - --ngram-token-size=2
-      - --innodb-ft-enable-stopword=0
-      - --default-time-zone=+00:00
+      - --ngram-token-size=2               # 中文全文检索（ADR-005）
+      - --innodb-ft-enable-stopword=0      # 避免 ngram 词元因包含停用词被丢弃
+      - --default-time-zone=+00:00         # 全库统一 UTC
     environment:
-      MYSQL_DATABASE: ${DB_NAME:?DB_NAME is required, see deploy/.env.example}
-      MYSQL_USER: ${DB_USER:?DB_USER is required, see deploy/.env.example}
-      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required, see deploy/.env.example}
-      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
-      TZ: UTC
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_pwd}
+      MYSQL_DATABASE: ${DB_NAME:-campus_overflow}
+      MYSQL_USER: ${DB_USER:-campus}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-campus_dev_pwd}
     ports:
       - "127.0.0.1:3306:3306"
     volumes:
@@ -24,13 +44,14 @@ services:
       - co-net
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 30
+      retries: 20
       start_period: 40s
 
   redis:
     image: redis:7-alpine
+    container_name: co-redis
     restart: unless-stopped
     command:
       - redis-server
@@ -41,9 +62,9 @@ services:
       - --maxmemory-policy
       - allkeys-lru
       - --requirepass
-      - ${REDIS_PASSWORD:?REDIS_PASSWORD is required, see deploy/.env.example}
+      - ${REDIS_PASSWORD:-campus_dev_pwd}
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required, see deploy/.env.example}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-campus_dev_pwd}
     ports:
       - "127.0.0.1:6379:6379"
     volumes:
@@ -52,46 +73,33 @@ services:
       - co-net
     healthcheck:
       test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
-      interval: 10s
+      interval: 5s
       timeout: 3s
-      retries: 30
+      retries: 20
       start_period: 10s
 
   app:
     build:
       context: ..
       dockerfile: deploy/backend.Dockerfile
-    image: campus-overflow-backend:local
+    container_name: co-app
     restart: unless-stopped
     environment:
+      <<: *app-environment
+      # Sprint3 本地测试默认使用 dev；需要演示数据时追加 ,demo
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      CO_FIELD_KEY: ${CO_FIELD_KEY:-GB7LwwDgcWpslCMsYtIkTbDrzER+IbjJwhtSu7LPz1I=}
+      COOKIE_SECURE: "false"                                   # 通过 HTTPS 发布时改为 true
       TZ: UTC
-      SPRING_PROFILES_ACTIVE: prod
-
-      DB_HOST: ${DB_HOST:-mysql}
-      DB_PORT: ${DB_PORT:-3306}
-      DB_NAME: ${DB_NAME:?DB_NAME is required, see deploy/.env.example}
-      DB_USER: ${DB_USER:?DB_USER is required, see deploy/.env.example}
-      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required, see deploy/.env.example}
-
-      REDIS_HOST: ${REDIS_HOST:-redis}
-      REDIS_PORT: ${REDIS_PORT:-6379}
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required, see deploy/.env.example}
-
-      CO_FIELD_KEY: ${CO_FIELD_KEY:?CO_FIELD_KEY is required, see deploy/.env.example}
-      COOKIE_SECURE: ${COOKIE_SECURE:-false}
-    ports:
-      - "8080:8080"
     depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    ports: ["8080:8080"]
     networks:
-      co-net:
-        aliases:
-          - backend
+      - co-net
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      # 镜像基于 debian-slim，健康检查用 curl（镜像内已安装）
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/readiness"]
       interval: 10s
       timeout: 5s
       retries: 30
@@ -101,15 +109,16 @@ services:
     build:
       context: ..
       dockerfile: deploy/frontend.Dockerfile
-    image: campus-overflow-nginx:local
+    container_name: co-nginx
     restart: unless-stopped
     environment:
-      BACKEND_API_URL: ${BACKEND_API_URL:-http://app:8080}
-    ports:
-      - "80:80"
+      # 前端网关反代目标：容器内用服务名 app；本地裸机联调可覆盖为 http://host.docker.internal:8080
+      BACKEND_URL: ${BACKEND_URL:-http://app:8080}
+      # 只替换 BACKEND_URL，保留 nginx 自身的 $host/$remote_addr 等变量
+      NGINX_ENVSUBST_FILTER: "^BACKEND_URL$$"
     depends_on:
-      app:
-        condition: service_healthy
+      app: { condition: service_healthy }
+    ports: ["80:80"]
     networks:
       - co-net
     healthcheck:
@@ -121,7 +130,9 @@ services:
 
   prometheus:
     image: prom/prometheus:v2.54.1
+    container_name: co-prometheus
     restart: unless-stopped
+    profiles: ["observability"]
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
@@ -130,13 +141,11 @@ services:
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
-    ports:
-      - "9090:9090"
-    depends_on:
-      app:
-        condition: service_healthy
+    ports: ["9090:9090"]
     networks:
       - co-net
+    depends_on:
+      app: { condition: service_healthy }
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9090/-/healthy || curl -fsS http://127.0.0.1:9090/-/healthy"]
       interval: 15s
@@ -146,22 +155,21 @@ services:
 
   grafana:
     image: grafana/grafana:11.2.0
+    container_name: co-grafana
     restart: unless-stopped
+    profiles: ["observability"]
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD is required, see deploy/.env.example}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
       GF_USERS_ALLOW_SIGN_UP: "false"
-      GF_ANALYTICS_REPORTING_ENABLED: "false"
       TZ: UTC
     volumes:
       - grafana-data:/var/lib/grafana
-    ports:
-      - "3000:3000"
-    depends_on:
-      prometheus:
-        condition: service_healthy
+    ports: ["3000:3000"]
     networks:
       - co-net
+    depends_on:
+      prometheus: { condition: service_healthy }
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || curl -fsS http://127.0.0.1:3000/api/health"]
       interval: 15s

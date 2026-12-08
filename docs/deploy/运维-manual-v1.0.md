@@ -40,7 +40,7 @@ CampusOverflow/
 │   ├── .env.example           # 环境变量模板（可提交）                              ← 成员1
 │   ├── .env                   # 真实口令（已被 .gitignore 忽略，绝不提交）
 │   ├── frontend.Dockerfile    # 前端镜像                                            ← 成员2
-│   ├── nginx.conf             # SPA 回退 + /api 反向代理                            ← 成员2
+│   ├── nginx.conf.template             # SPA 回退 + /api 反向代理                            ← 成员2
 │   └── prometheus.yml         # 采集配置                                            ← 成员5
 ├── backend/co-bootstrap/src/main/resources/
 │   ├── application.yml        # 公共配置（默认 dev）
@@ -79,15 +79,18 @@ CampusOverflow/
 | `REDIS_HOST` | Redis 地址 | 是 | `redis` | 后端 `spring.data.redis.host` |
 | `REDIS_PORT` | Redis 端口 | 是 | `6379` | 后端 `spring.data.redis.port` |
 | `REDIS_PASSWORD` | Redis 口令 | 是 | 随机强口令 | 后端连接 + `redis-server --requirepass` |
-| `BACKEND_API_URL` | 网关反代的后端地址 | 是 | `http://app:8080` | Nginx |
+| `BACKEND_URL` | 网关反代的后端地址 | 是 | `http://app:8080` | Nginx |
 
-以下三项不属于上面 9 个业务变量，但为运行所必需（中间件/框架强制要求）：
+以下变量不属于上面 9 个业务变量，但 compose / 中间件需要：
 
 | 变量名 | 含义 | 说明 |
 |---|---|---|
 | `CO_FIELD_KEY` | 敏感字段（邮箱等）AES-256-GCM 密钥，Base64 的 32 字节 | prod profile **强制**，缺失则应用启动失败；更换后历史数据无法解密，务必妥善备份 |
 | `COOKIE_SECURE` | 会话 Cookie 是否仅走 HTTPS | HTTP 部署必须 `false`，否则登录后 Cookie 不回传（表现为"登录即掉线"）；接入 HTTPS 后改 `true` |
-| `GRAFANA_ADMIN_PASSWORD` | Grafana admin 口令 | 仅监控面板使用 |
+| `GRAFANA_PASSWORD` | Grafana admin 口令 | 仅 `--profile observability` 启动监控时使用 |
+| `SERVER_PORT` | 后端监听端口 | 默认 `8080`，compose 内固定为 8080 |
+| `SPRING_PROFILES_ACTIVE` | 后端 profile | `dev`＝本地演示（默认）；`prod`＝读取 `application-prod.yml`，变量缺失即启动失败 |
+| `MYSQL_ROOT_PASSWORD` | MySQL root 口令 | 仅首次初始化数据卷时生效，之后改 `.env` 不会改库里的口令 |
 
 生成密钥：
 
@@ -121,7 +124,10 @@ vi deploy/.env            # 替换所有 change_me_*，生成随机口令
 docker compose -f deploy/docker-compose.yml config >/dev/null && echo "compose 语法 OK"
 
 # 3) 构建镜像并后台启动（首次构建约 3~8 分钟，取决于网络与 Maven 缓存）
+#    只起业务链路（app / nginx / mysql / redis）：
 docker compose -f deploy/docker-compose.yml up -d --build
+#    连监控（prometheus + grafana）一起起，需要显式指定 profile：
+docker compose -f deploy/docker-compose.yml --profile observability up -d --build
 
 # 4) 查看编排状态：所有服务应为 running / healthy
 docker compose -f deploy/docker-compose.yml ps
@@ -134,12 +140,12 @@ docker compose -f deploy/docker-compose.yml ps --format 'table {{.Name}}\t{{.Sta
 
 ```
 NAME                 STATUS
-campus-overflow-app-1          Up (healthy)
-campus-overflow-nginx-1        Up (healthy)
-campus-overflow-mysql-1        Up (healthy)
-campus-overflow-redis-1        Up (healthy)
-campus-overflow-prometheus-1   Up (healthy)
-campus-overflow-grafana-1      Up (healthy)
+co-app          Up (healthy)
+co-nginx        Up (healthy)
+co-mysql        Up (healthy)
+co-redis        Up (healthy)
+co-prometheus   Up (healthy)
+co-grafana      Up (healthy)
 ```
 
 启动顺序由健康检查保证：`mysql`/`redis` 健康 → `app` 启动并健康 → `nginx`、`prometheus` 启动 → `grafana` 启动。
@@ -312,10 +318,10 @@ docker compose -f deploy/docker-compose.yml up -d --no-build app
 | 可能原因 | 验证方法 | 处理 |
 |---|---|---|
 | 前端镜像没构建出静态资源 | `dc exec nginx ls /usr/share/nginx/html` | 无 `index.html` → 重建：`dc build --no-cache nginx && dc up -d nginx` |
-| SPA 路由刷新 404 | 直接访问 `http://localhost/questions/1` | `nginx.conf` 需 `try_files $uri $uri/ /index.html;`（成员2 负责） |
+| SPA 路由刷新 404 | 直接访问 `http://localhost/questions/1` | `nginx.conf.template` 需 `try_files $uri $uri/ /index.html;`（成员2 负责） |
 | 请求打到错误端口 | `curl -I http://localhost/` | 确认 `nginx` 发布了 80 端口：`dc ps nginx` |
-| `/api` 请求 404 | `curl -i http://localhost/api/v1/...` | 反代 `proxy_pass` 不能写成带尾部 `/` 的形式，否则会丢掉 `/api` 前缀；目标应为 `http://app:8080` 或 `${BACKEND_API_URL}` |
-| 后端上下文路径变化 | `dc logs nginx \| grep -i "no resolver\|connect() failed"` | 统一用 `BACKEND_API_URL` 配置，不改代码 |
+| `/api` 请求 404 | `curl -i http://localhost/api/v1/...` | 反代 `proxy_pass` 不能写成带尾部 `/` 的形式，否则会丢掉 `/api` 前缀；目标应为 `http://app:8080` 或 `${BACKEND_URL}` |
+| 后端上下文路径变化 | `dc logs nginx \| grep -i "no resolver\|connect() failed"` | 统一用 `BACKEND_URL` 配置，不改代码 |
 
 ```bash
 # 三层定位：容器内 → 网关 → 宿主机
@@ -413,7 +419,7 @@ ls -l /app && id && java -version
 
 | 组件 | 地址 | 账号 |
 |---|---|---|
-| Grafana | `http://<服务器IP>:3000` | `admin` / `.env` 中的 `GRAFANA_ADMIN_PASSWORD`（首次登录后立即改密） |
+| Grafana | `http://<服务器IP>:3000` | `admin` / `.env` 中的 `GRAFANA_PASSWORD`（首次登录后立即改密） |
 | Prometheus | `http://<服务器IP>:9090` | 无鉴权（仅内网开放；公网部署须加反代认证） |
 | 后端健康 | `http://<服务器IP>:8080/actuator/health` | 无 |
 | 网关 | `http://<服务器IP>/` | 无 |

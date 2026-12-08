@@ -25,7 +25,7 @@ pnpm dev              # http://localhost:5173
 
 `frontend/.npmrc` 里固定了 `node-linker=hoisted`：Windows 下 pnpm 默认的软链布局会让 Node 解析不到 vite 的传递依赖，报 `Cannot find package 'esbuild'`，改成扁平布局后 Windows / macOS / Linux 一致。
 
-开发服务器把 `/api` 代理到 `http://localhost:8080`（见 `vite.config.ts`）。
+开发服务器把 `/api` 代理到 `BACKEND_URL`（默认 `http://localhost:8080`，见 `vite.config.ts`；与 compose / nginx 使用同一个变量名）。需要改后端地址时复制 `frontend/.env.example` 为 `frontend/.env` 并修改 `BACKEND_URL`。
 **必须走代理而不是直连 8080**：后端用 Cookie 会话 + CSRF 双提交，跨源会拿不到 `XSRF-TOKEN`。
 
 其他命令：
