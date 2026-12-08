@@ -13,15 +13,15 @@ public class Course {
     private static final Pattern CODE = Pattern.compile("^[A-Za-z0-9-]{2,20}$");
 
     private Long id;
-    private final String code;
+    private final String courseCode;
     private final String name;
     private final String term;
     private final long teacherId;
     private final Instant createdAt;
 
-    private Course(Long id, String code, String name, String term, long teacherId, Instant createdAt) {
+    private Course(Long id, String courseCode, String name, String term, long teacherId, Instant createdAt) {
         this.id = id;
-        this.code = code;
+        this.courseCode = courseCode;
         this.name = name;
         this.term = term;
         this.teacherId = teacherId;
@@ -51,7 +51,7 @@ public class Course {
     }
 
     public Long id() { return id; }
-    public String code() { return code; }
+    public String code() { return courseCode; }
     public String name() { return name; }
     public String term() { return term; }
     public long teacherId() { return teacherId; }

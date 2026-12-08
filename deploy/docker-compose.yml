@@ -1,6 +1,23 @@
-# 一键启动完整环境：docker compose -f deploy/docker-compose.yml --profile observability up -d --build
-# 仅启动应用（不含监控）：docker compose -f deploy/docker-compose.yml up -d --build
+# 一键启动完整环境（含监控 prometheus + grafana）：
+#   docker compose -f deploy/docker-compose.yml --profile observability up -d --build
+# 仅启动应用（不含监控，用于本地 E2E 手工测试）：
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#
+# 统一约定：
+#   后端服务名 app，前端网关服务名 nginx；后端 8080，MySQL 3306，Redis 6379。
+#   环境变量统一为 DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD、
+#   REDIS_HOST/REDIS_PORT、BACKEND_URL、SERVER_PORT（见 deploy/.env.example）。
 name: campus-overflow
+
+x-app-environment: &app-environment
+  SERVER_PORT: "8080"
+  DB_HOST: "${DB_HOST:-mysql}"
+  DB_PORT: "${DB_PORT:-3306}"
+  DB_NAME: "${DB_NAME:-campus_overflow}"
+  DB_USER: "${DB_USER:-campus}"
+  DB_PASSWORD: "${DB_PASSWORD:-campus_dev_pwd}"
+  REDIS_HOST: "${REDIS_HOST:-redis}"
+  REDIS_PORT: "${REDIS_PORT:-6379}"
 
 services:
   mysql:
@@ -14,8 +31,8 @@ services:
       - --default-time-zone=+00:00         # 全库统一 UTC
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_pwd}
-      MYSQL_DATABASE: campus_overflow
-      MYSQL_USER: campus
+      MYSQL_DATABASE: ${DB_NAME:-campus_overflow}
+      MYSQL_USER: ${DB_USER:-campus}
       MYSQL_PASSWORD: ${DB_PASSWORD:-campus_dev_pwd}
     ports: ["3306:3306"]
     volumes: ["mysql-data:/var/lib/mysql"]
@@ -37,17 +54,16 @@ services:
       timeout: 3s
       retries: 20
 
-  backend:
+  app:
+    image: ${BACKEND_IMAGE:-campus-overflow-app:local}
     build:
       context: ..
       dockerfile: deploy/backend.Dockerfile
-    container_name: co-backend
+    container_name: co-app
     environment:
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES:-prod,demo}   # demo 会写入演示数据，正式使用时去掉
-      DB_HOST: mysql
-      DB_USER: campus
-      DB_PASSWORD: ${DB_PASSWORD:-campus_dev_pwd}
-      REDIS_HOST: redis
+      <<: *app-environment
+      # Sprint3 本地测试默认使用 dev；需要演示数据时追加 ,demo
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       CO_FIELD_KEY: ${CO_FIELD_KEY:-GB7LwwDgcWpslCMsYtIkTbDrzER+IbjJwhtSu7LPz1I=}
       COOKIE_SECURE: "false"                                   # 通过 HTTPS 发布时改为 true
       TZ: UTC
@@ -56,25 +72,35 @@ services:
       redis: { condition: service_healthy }
     ports: ["8080:8080"]
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
+      # 运行时镜像（debian:bookworm-slim）里只装了 curl，没有 wget
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/readiness"]
       interval: 10s
       timeout: 5s
       retries: 30
+      start_period: 90s
 
-  web:
+  nginx:
+    image: ${WEB_IMAGE:-campus-overflow-nginx:local}
     build:
       context: ..
       dockerfile: deploy/frontend.Dockerfile
-    container_name: co-web
+    container_name: co-nginx
+    environment:
+      # 前端网关反代目标：容器内用服务名 app；本地裸机联调可覆盖为 http://host.docker.internal:8080
+      BACKEND_URL: ${BACKEND_URL:-http://app:8080}
+      # 只替换 BACKEND_URL，保留 nginx 自身的 $host/$remote_addr 等变量
+      NGINX_ENVSUBST_FILTER: "^BACKEND_URL$$"
     depends_on:
-      backend: { condition: service_started }
+      app: { condition: service_healthy }
     ports: ["80:80"]
 
   prometheus:
     image: prom/prometheus:v2.54.1
     container_name: co-prometheus
     profiles: ["observability"]
-    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    volumes:
+      - "./prometheus.yml:/etc/prometheus/prometheus.yml:ro"
+      - "./alert-rules.yml:/etc/prometheus/alert-rules.yml:ro"
     ports: ["9090:9090"]
 
   grafana:
@@ -83,9 +109,13 @@ services:
     profiles: ["observability"]
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/campus-overflow.json
     depends_on: [prometheus]
     ports: ["3000:3000"]
-    volumes: ["grafana-data:/var/lib/grafana"]
+    volumes:
+      - "grafana-data:/var/lib/grafana"
+      - "./grafana/provisioning:/etc/grafana/provisioning:ro"
+      - "./grafana/dashboards:/var/lib/grafana/dashboards:ro"
 
 volumes:
   mysql-data:

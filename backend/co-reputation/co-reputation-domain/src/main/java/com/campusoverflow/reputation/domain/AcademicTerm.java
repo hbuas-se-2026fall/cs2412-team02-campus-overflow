@@ -15,18 +15,28 @@ public final class AcademicTerm {
     private AcademicTerm() {
     }
 
+    /** 学期键：2026-FALL / 2027-SPRING（1 月归属上一年的秋季学期）。 */
     public static String termKey(Instant at) {
-        // TODO(S3)：实现 AcademicTerm.termKey——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：AcademicTerm.termKey 尚未实现");
+        LocalDate date = LocalDate.ofInstant(at, CAMPUS_ZONE);
+        int month = date.getMonthValue();
+        if (month >= 2 && month <= 7) {
+            return date.getYear() + "-SPRING";
+        }
+        int termYear = month == 1 ? date.getYear() - 1 : date.getYear();
+        return termYear + "-FALL";
     }
 
+    /** ISO 周键：2026-W41。 */
     public static String weekKey(Instant at) {
-        // TODO(S3)：实现 AcademicTerm.weekKey——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：AcademicTerm.weekKey 尚未实现");
+        LocalDate date = LocalDate.ofInstant(at, CAMPUS_ZONE);
+        int week = date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
+        int weekYear = date.get(IsoFields.WEEK_BASED_YEAR);
+        return "%d-W%02d".formatted(weekYear, week);
     }
 
+    /** 月份键：2026-10。 */
     public static String monthKey(Instant at) {
-        // TODO(S3)：实现 AcademicTerm.monthKey——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：AcademicTerm.monthKey 尚未实现");
+        LocalDate date = LocalDate.ofInstant(at, CAMPUS_ZONE);
+        return "%d-%02d".formatted(date.getYear(), date.getMonthValue());
     }
 }
