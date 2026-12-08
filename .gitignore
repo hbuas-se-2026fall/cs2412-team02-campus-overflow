@@ -12,3 +12,4 @@ backend/.sonar/
 deploy/.env
 deploy/.env.*
 !deploy/.env.example
+deploy/docker-compose.local.yml
