@@ -7,6 +7,7 @@ import {
   Col,
   Divider,
   Input,
+  Popconfirm,
   Row,
   Space,
   Spin,
@@ -21,6 +22,8 @@ import { useQuestionDetail } from '@/features/question/hooks/useQuestionDetail';
 import {
   useAcceptAnswer,
   useCastVote,
+  useDeleteAnswer,
+  useDeleteQuestion,
   usePostComment,
   useSubmitAnswer,
 } from '@/features/question/hooks/useQuestionActions';
@@ -30,8 +33,10 @@ import { formatDateTime } from '@/shared/lib/datetime';
 export function QuestionDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { message } = AntdApp.useApp();
+  const { message, modal } = AntdApp.useApp();
   const status = useAuthStore((state) => state.status);
+  const user = useAuthStore((state) => state.user);
+  const isAdmin = user?.role === 'ADMIN';
   const questionId = Number(id ?? '');
   const isValidId = Number.isInteger(questionId) && questionId > 0;
   const detailQuery = useQuestionDetail(isValidId ? questionId : 0);
@@ -39,6 +44,8 @@ export function QuestionDetailPage() {
   const submitAnswer = useSubmitAnswer(questionId);
   const acceptAnswer = useAcceptAnswer(questionId);
   const postComment = usePostComment(questionId);
+  const removeQuestion = useDeleteQuestion(questionId);
+  const removeAnswer = useDeleteAnswer(questionId);
   const [answerDraft, setAnswerDraft] = useState('');
   const [commentDraft, setCommentDraft] = useState('');
 
@@ -120,6 +127,34 @@ export function QuestionDetailPage() {
     }
   };
 
+  const onDeleteQuestion = async () => {
+    try {
+      await removeQuestion.mutateAsync();
+      message.success('问题已下架');
+      navigate('/questions');
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : '下架失败');
+    }
+  };
+
+  const onDeleteAnswer = (answerId: number) => {
+    modal.confirm({
+      title: '下架这条回答？',
+      content: '下架后普通用户将不再看到该回答。',
+      okText: '下架',
+      okButtonProps: { danger: true },
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          await removeAnswer.mutateAsync(answerId);
+          message.success('回答已下架');
+        } catch (err) {
+          message.error(err instanceof Error ? err.message : '下架失败');
+        }
+      },
+    });
+  };
+
   if (!isValidId) {
     return (
       <Alert
@@ -166,6 +201,20 @@ export function QuestionDetailPage() {
                 ? '未关联课程'
                 : `${question.course.code} ${question.course.name}`}
             </Typography.Text>
+            {question.permissions.canDelete || isAdmin ? (
+              <Popconfirm
+                title="下架该问题？"
+                description="下架后普通用户将不再看到该问题及其回答。"
+                okText="下架"
+                okButtonProps={{ danger: true }}
+                cancelText="取消"
+                onConfirm={() => void onDeleteQuestion()}
+              >
+                <Button size="small" danger loading={removeQuestion.isPending}>
+                  删除问题
+                </Button>
+              </Popconfirm>
+            ) : null}
           </Space>
 
           <Card>
@@ -230,6 +279,8 @@ export function QuestionDetailPage() {
             onVote={(answerId, value) => void onVoteAnswer(answerId, value)}
             onAccept={(answerId) => void onAccept(answerId)}
             onComment={onCommentAnswer}
+            canDelete={(answer) => isAdmin || answer.author.id === user?.id}
+            onDelete={onDeleteAnswer}
           />
 
           <Divider orientation="left" style={{ margin: 0 }}>

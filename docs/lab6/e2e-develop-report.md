@@ -48,7 +48,7 @@ GET http://127.0.0.1/api/v1/auth/csrf   -> 200（nginx /api -> backend:8080 代�
 
 ## 2. compose 环境端到端用例（经 nginx 80 端口）
 
-脚本：`scripts/lab6_e2e_frontend.ps1 -Base http://127.0.0.1`，结果 **11/11 PASS**：
+脚本：`e2e/lab6_e2e_frontend.ps1 -Base http://127.0.0.1`，结果 **11/11 PASS**：
 
 | # | 场景 | 结果 |
 |---|---|---|

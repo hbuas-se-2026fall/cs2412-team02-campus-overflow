@@ -28,14 +28,16 @@ public class AdminUserService {
     private final PasswordHasher hasher;
     private final IntegrationEventPublisher events;
     private final AuditTrail audit;
+    private final UserSessionInvalidator sessions;
     private final Clock clock;
 
     public AdminUserService(UserRepository users, PasswordHasher hasher, IntegrationEventPublisher events,
-                            AuditTrail audit, Clock clock) {
+                            AuditTrail audit, UserSessionInvalidator sessions, Clock clock) {
         this.users = users;
         this.hasher = hasher;
         this.events = events;
         this.audit = audit;
+        this.sessions = sessions;
         this.clock = clock;
     }
 
@@ -77,6 +79,23 @@ public class AdminUserService {
         user.changeRole(actor, role);
         users.save(user);
         audit.record("ROLE_CHANGED", actor.userId(), "USER", String.valueOf(userId), old + " -> " + role);
+    }
+
+    /**
+     * 禁用违规账号并立即清理其全部在线会话（PB-40）。
+     *
+     * <p>顺序：管理员校验 → 加载并禁用聚合 → 保存 → 按主体名删除 Redis 会话 → 审计。
+     * 会话删除失败会抛出异常并回滚数据库事务，避免“账号已禁用但仍在线”。</p>
+     */
+    @Transactional
+    public void disable(Actor actor, long userId) {
+        requireAdmin(actor);
+        User user = load(userId);
+        user.disable(actor);
+        users.save(user);
+        int invalidated = sessions.invalidateAll(user.username());
+        audit.record("USER_DISABLED", actor.userId(), "USER", String.valueOf(userId),
+                "sessions=" + invalidated);
     }
 
     private User load(long userId) {

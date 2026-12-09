@@ -53,6 +53,13 @@ public class AdminUserController {
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "禁用账号并清理全部会话")
+    @PostMapping("/{userId}/disable")
+    public ResponseEntity<Void> disable(@Parameter(hidden = true) Actor actor, @PathVariable long userId) {
+        admin.disable(actor, userId);
+        return ResponseEntity.noContent().build();
+    }
+
     @Operation(summary = "创建教职工账号")
     @PostMapping
     public ResponseEntity<Map<String, Long>> createStaff(@Parameter(hidden = true) Actor actor,

@@ -1,7 +1,7 @@
 // CampusOverflow 端到端冒烟脚本（零依赖，Node 18+）
 // 用法：
-//   node scripts/e2e-smoke.mjs --base http://127.0.0.1:5173
-//   node scripts/e2e-smoke.mjs --base http://127.0.0.1:5174 --skip-write
+//   node e2e/e2e-smoke.mjs --base http://127.0.0.1:5173
+//   node e2e/e2e-smoke.mjs --base http://127.0.0.1:5174 --skip-write
 // 参数：
 //   --base        被测入口，默认取环境变量 E2E_BASE，否则 http://127.0.0.1:5173
 //   --skip-write  只做读操作，不注册、不发问（用于已有数据的线上环境）

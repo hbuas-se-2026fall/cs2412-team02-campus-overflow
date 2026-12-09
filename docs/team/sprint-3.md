@@ -35,7 +35,7 @@
 ## 决议
 
 1. **集成测试转为硬门禁**：Sprint3 期间 `ci.yml` 的集成测试步骤带 `continue-on-error: true`，属于过渡措施；
-   Sprint4 起取消该设置，集成测试失败即流水线失败。决策同步写入 [ADR-009](../adr/009-渐进式质量门禁.md)。
+   Sprint4 起取消该设置，集成测试失败即流水线失败。决策同步写入 [ADR-009](../design/adr/009-渐进式质量门禁.md)。
 2. **前端包管理器统一为 pnpm**：仓库锁定 `frontend/pnpm-lock.yaml`，CI 与文档中的 `npm install` 全部改为
    `pnpm install --frozen-lockfile`，不再生成 `package-lock.json`。
 3. **复盘记录补日期**：此前 Retro 记录缺日期、Start/Stop 条目自相矛盾，本版一并修正。

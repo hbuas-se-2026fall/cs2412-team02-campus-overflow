@@ -71,4 +71,10 @@ class AdminUserControllerTest {
                 .isEqualTo(HttpStatus.NO_CONTENT);
         then(admin).should().changeRole(actor, 10L, Role.TA);
     }
+
+    @Test
+    void disableReturnsNoContent() {
+        assertThat(controller.disable(actor, 10L).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        then(admin).should().disable(actor, 10L);
+    }
 }
