@@ -37,6 +37,10 @@ public class OutboxRelay {
 
     private static final Logger LOG = LoggerFactory.getLogger(OutboxRelay.class);
     private static final Duration LEASE = Duration.ofSeconds(30);
+    private static final String BACKLOG_SQL =
+            "SELECT COUNT(*) FROM outbox_event WHERE published_at IS NULL AND attempts < ?";
+    private static final String DEAD_LETTER_SQL =
+            "SELECT COUNT(*) FROM outbox_event WHERE published_at IS NULL AND attempts >= ?";
 
     private final JdbcTemplate jdbc;
     private final NamedParameterJdbcTemplate named;
@@ -69,8 +73,8 @@ public class OutboxRelay {
         this.published = registry.counter("co_outbox_published_total");
         this.failed = registry.counter("co_outbox_failed_total");
         this.deadLettered = registry.counter("co_outbox_dead_lettered_total");
-        Gauge.builder("co_outbox_backlog", this, r -> r.count("attempts < " + maxAttempts)).register(registry);
-        Gauge.builder("co_outbox_dead_letters", this, r -> r.count("attempts >= " + maxAttempts)).register(registry);
+        Gauge.builder("co_outbox_backlog", this, r -> r.count(BACKLOG_SQL)).register(registry);
+        Gauge.builder("co_outbox_dead_letters", this, r -> r.count(DEAD_LETTER_SQL)).register(registry);
     }
 
     @Scheduled(fixedDelayString = "${co.outbox.poll-interval-ms:500}")
@@ -158,10 +162,9 @@ public class OutboxRelay {
         LOG.info("清理已投递的发件箱事件 {} 条", n);
     }
 
-    private double count(String condition) {
+    private double count(String sql) {
         try {
-            Long n = jdbc.queryForObject("SELECT COUNT(*) FROM outbox_event WHERE published_at IS NULL AND "
-                    + condition, Long.class);
+            Long n = jdbc.queryForObject(sql, Long.class, maxAttempts);
             return n == null ? 0 : n;
         } catch (RuntimeException e) {
             return Double.NaN;

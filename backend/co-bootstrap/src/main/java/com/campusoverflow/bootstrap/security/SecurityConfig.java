@@ -54,6 +54,9 @@ public class SecurityConfig {
     }
 
     @Bean
+    // SPA 采用 Cookie 双提交：前端必须能读取 XSRF-TOKEN 并回写到 X-XSRF-TOKEN 头，
+    // 因此该 Cookie 不能设置 HttpOnly，否则会破坏 CSRF 防护链。
+    @SuppressWarnings("java:S3330")
     public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository contextRepository)
             throws Exception {
         http

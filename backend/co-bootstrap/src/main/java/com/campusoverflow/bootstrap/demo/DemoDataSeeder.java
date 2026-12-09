@@ -21,6 +21,7 @@ import com.campusoverflow.shared.security.Role;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -28,13 +29,12 @@ import org.springframework.stereotype.Component;
 
 /**
  * 演示数据（仅 demo profile 生效）：一门课、6 个账号、3 个问题，覆盖提问→回答→投票→认证→采纳→评论→悬赏全链路。
- * 课堂演示与验收时可直接登录查看效果；所有账号密码均为 {@value #PASSWORD}。
+ * 课堂演示与验收时可直接登录查看效果；所有账号密码取自配置项 {@code co.demo.password}。
  */
 @Component
 @Profile("demo")
 public class DemoDataSeeder implements ApplicationRunner {
 
-    public static final String PASSWORD = "Campus2026";
     private static final Logger LOG = LoggerFactory.getLogger(DemoDataSeeder.class);
 
     private final IdentityApi identity;
@@ -46,10 +46,12 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final VoteService votes;
     private final CommentService comments;
     private final BountyService bounties;
+    private final String demoPassword;
 
     public DemoDataSeeder(IdentityApi identity, UserRegistrationService registration, AdminUserService admins,
                           CourseService courses, QuestionCommandService questions, AnswerCommandService answers,
-                          VoteService votes, CommentService comments, BountyService bounties) {
+                          VoteService votes, CommentService comments, BountyService bounties,
+                          @Value("${co.demo.password}") String demoPassword) {
         this.identity = identity;
         this.registration = registration;
         this.admins = admins;
@@ -59,6 +61,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         this.votes = votes;
         this.comments = comments;
         this.bounties = bounties;
+        this.demoPassword = demoPassword;
     }
 
     @Override
@@ -70,22 +73,22 @@ public class DemoDataSeeder implements ApplicationRunner {
         Actor system = new Actor(0L, "system", Role.ADMIN); // 引导用虚拟主体，仅用于创建第一个管理员
 
         long adminId = admins.createStaff(system, new CreateStaffCommand("admin01", "系统管理员",
-                "admin@campus.edu.cn", PASSWORD, Role.ADMIN, "信息中心"));
+                "admin@campus.edu.cn", demoPassword, Role.ADMIN, "信息中心"));
         Actor admin = new Actor(adminId, "系统管理员", Role.ADMIN);
 
         long teacherId = admins.createStaff(admin, new CreateStaffCommand("T2001", "王老师", "wang@campus.edu.cn",
-                PASSWORD, Role.TEACHER, "计算机工程学院"));
+                demoPassword, Role.TEACHER, "计算机工程学院"));
         long taId = admins.createStaff(admin, new CreateStaffCommand("TA3001", "李助教", "li@campus.edu.cn",
-                PASSWORD, Role.TA, "计算机工程学院"));
+                demoPassword, Role.TA, "计算机工程学院"));
         Actor teacher = new Actor(teacherId, "王老师", Role.TEACHER);
         Actor ta = new Actor(taId, "李助教", Role.TA);
 
         long mingId = registration.register(new RegisterUserCommand("2023001", "小明", "ming@campus.edu.cn",
-                PASSWORD, "计算机工程学院", "计科2301"));
+                demoPassword, "计算机工程学院", "计科2301"));
         long hongId = registration.register(new RegisterUserCommand("2023002", "小红", "hong@campus.edu.cn",
-                PASSWORD, "计算机工程学院", "计科2301"));
+                demoPassword, "计算机工程学院", "计科2301"));
         long gangId = registration.register(new RegisterUserCommand("2023003", "小刚", "gang@campus.edu.cn",
-                PASSWORD, "计算机工程学院", "计科2302"));
+                demoPassword, "计算机工程学院", "计科2302"));
         Actor ming = new Actor(mingId, "小明", Role.STUDENT);
         Actor hong = new Actor(hongId, "小红", Role.STUDENT);
         Actor gang = new Actor(gangId, "小刚", Role.STUDENT);
@@ -135,6 +138,6 @@ public class DemoDataSeeder implements ApplicationRunner {
                 想知道它的分词粒度 ngram_token_size 如何影响检索效果和索引体积？
                 """, List.of("mysql", "全文检索")));
 
-        LOG.info("演示数据初始化完成：管理员 admin01 / 教师 T2001 / 助教 TA3001 / 学生 2023001-2023003，密码 {}", PASSWORD);
+        LOG.info("演示数据初始化完成：管理员 admin01 / 教师 T2001 / 助教 TA3001 / 学生 2023001-2023003，密码 {}", demoPassword);
     }
 }
