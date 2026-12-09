@@ -9,12 +9,19 @@ interface LoginForm {
   password: string;
 }
 
+function safeFrom(value: string | null | undefined): string {
+  if (!value || !value.startsWith('/') || value.startsWith('//')) {
+    return '/questions';
+  }
+  return value;
+}
+
 function resolveFrom(search: string, state: unknown): string {
   const params = new URLSearchParams(search);
   const queryFrom = params.get('from');
-  if (queryFrom) return queryFrom;
+  if (queryFrom) return safeFrom(queryFrom);
   const stateFrom = (state as { from?: string } | null)?.from;
-  return stateFrom ?? '/questions';
+  return safeFrom(stateFrom);
 }
 
 export function LoginPage() {
