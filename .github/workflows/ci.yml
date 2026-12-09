@@ -106,11 +106,20 @@ jobs:
 
       - name: 代码规范检查
         working-directory: frontend
-        run: npm run lint
+        run: pnpm run lint
 
       - name: 构建
         working-directory: frontend
         run: pnpm run build
+
+      - name: 校验产物不含演示数据
+        working-directory: frontend
+        run: |
+          if grep -rl "林一舟\|演示账号\|createSeedQuestions" dist/assets/*.js; then
+            echo "::error::构建产物包含前端 mock 演示数据，镜像内会显示假问题，请确认 frontend/.env.production 中 VITE_USE_MOCK=false"
+            exit 1
+          fi
+          echo "产物未包含演示数据"
 
   images:
     name: 镜像构建与推送
