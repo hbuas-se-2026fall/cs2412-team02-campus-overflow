@@ -9,12 +9,19 @@ interface LoginForm {
   password: string;
 }
 
+function safeFrom(value: string | null | undefined): string {
+  if (!value || !value.startsWith('/') || value.startsWith('//')) {
+    return '/questions';
+  }
+  return value;
+}
+
 function resolveFrom(search: string, state: unknown): string {
   const params = new URLSearchParams(search);
   const queryFrom = params.get('from');
-  if (queryFrom) return queryFrom;
+  if (queryFrom) return safeFrom(queryFrom);
   const stateFrom = (state as { from?: string } | null)?.from;
-  return stateFrom ?? '/questions';
+  return safeFrom(stateFrom);
 }
 
 export function LoginPage() {
@@ -44,9 +51,7 @@ export function LoginPage() {
   };
 
   return (
-    <div
-      style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#f5f7fa' }}
-    >
+    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#f5f7fa' }}>
       <Card style={{ width: 380 }}>
         <Typography.Title level={3} style={{ textAlign: 'center', marginBottom: 4 }}>
           {APP_NAME}
@@ -54,9 +59,7 @@ export function LoginPage() {
         <Typography.Paragraph type="secondary" style={{ textAlign: 'center' }}>
           登录后即可提问、评论与接收通知
         </Typography.Paragraph>
-        {error ? (
-          <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />
-        ) : null}
+        {error ? <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} /> : null}
         <Form<LoginForm> layout="vertical" onFinish={onFinish} requiredMark={false}>
           <Form.Item
             label="学号 / 工号"

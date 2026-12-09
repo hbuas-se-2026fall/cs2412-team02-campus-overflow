@@ -15,17 +15,20 @@ export function AppShell() {
   const status = useAuthStore((state) => state.status);
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const clear = useAuthStore((state) => state.clear);
   const unreadQuery = useUnreadCount(status === 'authenticated');
   const unread = unreadQuery.data ?? 0;
 
   useEffect(() => {
     const onUnauthorized = (event: Event) => {
       const detail = (event as CustomEvent<{ from?: string }>).detail;
+      // 会话过期：先清登录态，避免 LoginPage 看到 authenticated 又把用户弹回去
+      clear();
       navigate('/login', { replace: true, state: { from: detail?.from ?? '/questions' } });
     };
     window.addEventListener('campusoverflow:unauthorized', onUnauthorized);
     return () => window.removeEventListener('campusoverflow:unauthorized', onUnauthorized);
-  }, [navigate]);
+  }, [navigate, clear]);
 
   const selectedKey = pathname.startsWith('/search')
     ? '/search'

@@ -15,6 +15,7 @@ interface AuthState {
   restore: () => Promise<void>;
   login: (payload: LoginPayload) => Promise<CurrentUser>;
   logout: () => Promise<void>;
+  clear: () => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -33,4 +34,5 @@ export const useAuthStore = create<AuthState>((set) => ({
     await logoutRequest();
     set({ status: 'anonymous', user: null });
   },
+  clear: () => set({ status: 'anonymous', user: null }),
 }));
