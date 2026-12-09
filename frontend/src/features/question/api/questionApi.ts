@@ -154,9 +154,9 @@ export async function fetchPopularTags(): Promise<TagCount[]> {
       }
     }
     return [...counter.entries()]
-        .map(([name, questionCount]) => ({ name, questionCount }))
-        .sort((left, right) => right.questionCount - left.questionCount)
-        .slice(0, 10);
+      .map(([name, questionCount]) => ({ name, questionCount }))
+      .sort((left, right) => right.questionCount - left.questionCount)
+      .slice(0, 10);
   }
   const res = await api.get<TagCount[]>('/v1/tags/popular', { params: { limit: 10 } });
   return res.data;
@@ -225,10 +225,11 @@ export async function submitAnswer(questionId: number, body: string): Promise<{ 
     const items = load();
     const target = items.find((question) => question.id === questionId);
     if (target === undefined) throw new Error('问题不存在或已被删除');
-    const nextId = items.reduce(
-      (max, question) => Math.max(max, ...question.answers.map((answer) => answer.id), max),
-      0,
-    ) + 1;
+    const nextId =
+      items.reduce(
+        (max, question) => Math.max(max, ...question.answers.map((answer) => answer.id), max),
+        0,
+      ) + 1;
     const now = new Date().toISOString();
     const answer: AnswerView = {
       id: nextId,
@@ -245,7 +246,9 @@ export async function submitAnswer(questionId: number, body: string): Promise<{ 
     };
     save(
       items.map((question) =>
-        question.id === questionId ? { ...question, answers: [...question.answers, answer] } : question,
+        question.id === questionId
+          ? { ...question, answers: [...question.answers, answer] }
+          : question,
       ),
     );
     return { id: nextId };
@@ -286,10 +289,11 @@ export async function postComment(
   if (USE_MOCK) {
     await delay(160);
     const items = load();
-    const commentId = items.reduce(
-      (max, question) => Math.max(max, ...question.comments.map((comment) => comment.id), max),
-      0,
-    ) + Number(Date.now() % 100000);
+    const commentId =
+      items.reduce(
+        (max, question) => Math.max(max, ...question.comments.map((comment) => comment.id), max),
+        0,
+      ) + Number(Date.now() % 100000);
     const comment: CommentView = {
       id: commentId,
       author: CURRENT_AUTHOR,
@@ -305,7 +309,9 @@ export async function postComment(
         return {
           ...question,
           answers: question.answers.map((answer) =>
-            answer.id === targetId ? { ...answer, comments: [...answer.comments, comment] } : answer,
+            answer.id === targetId
+              ? { ...answer, comments: [...answer.comments, comment] }
+              : answer,
           ),
         };
       }),
@@ -314,4 +320,29 @@ export async function postComment(
   }
   const res = await api.post<{ id: number }>('/v1/comments', { targetType, targetId, body });
   return res.data;
+}
+
+/** 删除问题（管理员或作者）：DELETE /api/v1/questions/{id}。 */
+export async function deleteQuestion(questionId: number): Promise<void> {
+  if (USE_MOCK) {
+    await delay(120);
+    save(load().filter((question) => question.id !== questionId));
+    return;
+  }
+  await api.delete(`/v1/questions/${questionId}`);
+}
+
+/** 下架回答（管理员或作者）：DELETE /api/v1/answers/{id}。 */
+export async function deleteAnswer(answerId: number): Promise<void> {
+  if (USE_MOCK) {
+    await delay(120);
+    save(
+      load().map((question) => ({
+        ...question,
+        answers: question.answers.filter((answer) => answer.id !== answerId),
+      })),
+    );
+    return;
+  }
+  await api.delete(`/v1/answers/${answerId}`);
 }

@@ -34,6 +34,8 @@ spring:
     timeout: 30m
     redis:
       namespace: co:session
+      # 需要按 principal name 索引，管理员禁用账号时才能批量清理该用户全部会话（PB-40）
+      repository-type: indexed
   jackson:
     serialization:
       write-dates-as-timestamps: false

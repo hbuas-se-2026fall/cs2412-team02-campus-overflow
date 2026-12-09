@@ -47,13 +47,15 @@ class AdminUserServiceTest {
     private IntegrationEventPublisher events;
     @Mock
     private AuditTrail audit;
+    @Mock
+    private UserSessionInvalidator sessions;
 
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private AdminUserService service;
 
     @BeforeEach
     void setUp() {
-        service = new AdminUserService(users, hasher, events, audit, clock);
+        service = new AdminUserService(users, hasher, events, audit, sessions, clock);
     }
 
     @Test
@@ -120,6 +122,28 @@ class AdminUserServiceTest {
 
         assertThat(user.role()).isEqualTo(Role.TA);
         then(audit).should().record("ROLE_CHANGED", 1L, "USER", "10", "STUDENT -> TA");
+    }
+
+    @Test
+    void disableMarksUserDisabledAndClearsSessions() {
+        User user = User.reconstitute(10L, "2023001217", "小明", "a@b.cn", "h",
+                Role.STUDENT, com.campusoverflow.identity.domain.UserStatus.ACTIVE, false, null, null, NOW, 0);
+        given(users.findById(10L)).willReturn(Optional.of(user));
+        given(sessions.invalidateAll("2023001217")).willReturn(2);
+
+        service.disable(ADMIN, 10L);
+
+        assertThat(user.status()).isEqualTo(com.campusoverflow.identity.domain.UserStatus.DISABLED);
+        then(users).should().save(user);
+        then(sessions).should().invalidateAll("2023001217");
+        then(audit).should().record("USER_DISABLED", 1L, "USER", "10", "sessions=2");
+    }
+
+    @Test
+    void disableRequiresAdminBeforeLoadingUser() {
+        assertThatThrownBy(() -> service.disable(new Actor(2, "alice", Role.STUDENT), 10L))
+                .isInstanceOf(ForbiddenException.class)
+                .hasFieldOrPropertyWithValue("code", "ID-3001");
     }
 
     @Test

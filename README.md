@@ -6,7 +6,7 @@ CampusOverflow 是面向高校师生的课程问答社区：学生按课程提�
 后端是模块化单体 + 六边形分层，按限界上下文拆成 Identity / Q&A / Reputation / Discovery 四个上下文，
 跨上下文只经 `*-api` 或集成事件通信；前端是 React 18 + TypeScript + Vite。
 
-![上下文映射图](docs/ddd/ContextMap.png)
+![上下文映射图](docs/design/ddd/ContextMap.png)
 
 答辩冻结版本标签：`v1.0-final`。
 
@@ -18,6 +18,15 @@ CampusOverflow 是面向高校师生的课程问答社区：学生按课程提�
 ```bash
 docker compose up -d --build
 ```
+
+> 默认命令启动 app + MySQL + Redis + nginx 四个服务。**Lab 8 / 答辩要求“完整环境（含监控）”时，
+> 在仓库根目录改用下面这条命令**（等价于开启 observability profile，会额外启动 Prometheus 与 Grafana）：
+>
+> ```bash
+> docker compose --profile observability up -d --build
+> ```
+>
+> 只做日常开发、不需要监控时，用上面的默认命令即可，启动更快。
 
 启动完成后：
 
@@ -40,6 +49,9 @@ docker compose up -d --build
 | 学生 B | `2023002` |
 | 学生 C | `2023003` |
 
+管理员登录后左侧导航会出现「管理后台」：可认证学生、创建教职工、禁用违规账号；进入问题详情页还会看到
+“删除问题”和回答旁的“下架”按钮（管理员与作者可用）。
+
 需要不带演示数据的干净环境时，设置 `SPRING_PROFILES_ACTIVE=dev`（写在 `deploy/.env` 或当前终端环境变量里）。
 
 ### 本地开发（只起中间件，后端在 IDE 里跑）
@@ -58,8 +70,8 @@ cd ../frontend && pnpm install && pnpm dev      # http://localhost:5173
 ### 端到端冒烟测试（演示电脑一键运行）
 
 ```bash
-node scripts/e2e-smoke.mjs --base http://localhost
-# 或 PowerShell：.\scripts\lab6_e2e_frontend.ps1 -Base http://localhost
+node e2e/e2e-smoke.mjs --base http://localhost
+# 或 PowerShell：.\e2e\lab6_e2e_frontend.ps1 -Base http://localhost
 ```
 
 ### 部署统一约定
@@ -133,7 +145,7 @@ node scripts/e2e-smoke.mjs --base http://localhost
 
 ## 7. 你必须先读的三份材料
 
-1. `docs/adr/`：9 条架构决策记录——**为什么**这样设计比代码本身更重要；
+1. `docs/design/adr/`：10 条架构决策记录——**为什么**这样设计比代码本身更重要；
 2. 《CampusOverflow 软件架构设计文档（arc42）》：第 5 章构建块视图、第 6 章运行时视图、第 10 章质量场景；
 3. `docs/错误码.md`：错误码分段与 HTTP 状态映射，实现领域异常时必须遵守。
 

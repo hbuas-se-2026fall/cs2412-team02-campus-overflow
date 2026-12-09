@@ -30,15 +30,17 @@ export function AppShell() {
     return () => window.removeEventListener('campusoverflow:unauthorized', onUnauthorized);
   }, [navigate, clear]);
 
-  const selectedKey = pathname.startsWith('/search')
-    ? '/search'
-    : pathname.startsWith('/leaderboard')
-      ? '/leaderboard'
-      : pathname.startsWith('/notifications')
-        ? '/notifications'
-        : pathname.startsWith('/questions/new')
-          ? '/questions/new'
-          : '/questions';
+  const selectedKey = pathname.startsWith('/admin')
+    ? '/admin'
+    : pathname.startsWith('/search')
+      ? '/search'
+      : pathname.startsWith('/leaderboard')
+        ? '/leaderboard'
+        : pathname.startsWith('/notifications')
+          ? '/notifications'
+          : pathname.startsWith('/questions/new')
+            ? '/questions/new'
+            : '/questions';
 
   const menuItems: MenuProps['items'] = [
     { key: '/questions', label: '问题列表' },
@@ -54,6 +56,7 @@ export function AppShell() {
       ),
     },
     { key: '/questions/new', label: '我要提问' },
+    ...(user?.role === 'ADMIN' ? [{ key: '/admin', label: '管理后台' }] : []),
   ];
 
   const userMenu: MenuProps = {
@@ -78,7 +81,9 @@ export function AppShell() {
         <Typography.Title level={4} style={{ margin: 0, color: '#fff', whiteSpace: 'nowrap' }}>
           {APP_NAME}
         </Typography.Title>
-        <Typography.Text style={{ color: 'rgba(255, 255, 255, 0.65)' }}>校园技术问答</Typography.Text>
+        <Typography.Text style={{ color: 'rgba(255, 255, 255, 0.65)' }}>
+          校园技术问答
+        </Typography.Text>
         <div style={{ flex: 1 }} />
         {status === 'authenticated' && user ? (
           <Space size={12}>

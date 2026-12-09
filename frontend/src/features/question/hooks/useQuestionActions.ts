@@ -2,6 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   acceptAnswer,
   castVote,
+  deleteAnswer,
+  deleteQuestion,
   postComment,
   submitAnswer,
 } from '../api/questionApi';
@@ -48,6 +50,30 @@ export function usePostComment(questionId: number) {
       postComment(payload.targetType, payload.targetId, payload.body, questionId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: questionKeys.detail(questionId) });
+    },
+  });
+}
+
+/** 删除问题（管理员或作者）。 */
+export function useDeleteQuestion(questionId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => deleteQuestion(questionId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: questionKeys.detail(questionId) });
+      void queryClient.invalidateQueries({ queryKey: questionKeys.lists() });
+    },
+  });
+}
+
+/** 下架回答（管理员或作者）。 */
+export function useDeleteAnswer(questionId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (answerId: number) => deleteAnswer(answerId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: questionKeys.detail(questionId) });
+      void queryClient.invalidateQueries({ queryKey: questionKeys.lists() });
     },
   });
 }

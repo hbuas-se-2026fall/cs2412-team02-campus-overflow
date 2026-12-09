@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/state/authStore';
+import { AdminPage } from '@/pages/AdminPage';
 import { LeaderboardPage } from '@/pages/LeaderboardPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NewQuestionPage } from '@/pages/NewQuestionPage';
@@ -12,6 +13,7 @@ import { QuestionListPage } from '@/pages/QuestionListPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { SearchPage } from '@/pages/SearchPage';
 import { AppShell } from '@/shared/ui/AppShell';
+import { RequireAdmin } from '@/shared/ui/RequireAdmin';
 import { RequireAuth } from '@/shared/ui/RequireAuth';
 
 const queryClient = new QueryClient({
@@ -53,6 +55,14 @@ export function App() {
           <Route path="/questions/:id" element={<QuestionDetailPage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin>
+                <AdminPage />
+              </RequireAdmin>
+            }
+          />
           <Route
             path="/profile"
             element={

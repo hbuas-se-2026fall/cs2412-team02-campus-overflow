@@ -10,6 +10,8 @@ export interface AnswerListProps {
   onVote?: (answerId: number, value: number) => void;
   onAccept?: (answerId: number) => void;
   onComment?: (answerId: number, body: string) => Promise<void> | void;
+  canDelete?: (answer: AnswerView) => boolean;
+  onDelete?: (answerId: number) => void;
 }
 
 interface AnswerItemProps {
@@ -18,9 +20,19 @@ interface AnswerItemProps {
   onVote?: (answerId: number, value: number) => void;
   onAccept?: (answerId: number) => void;
   onComment?: (answerId: number, body: string) => Promise<void> | void;
+  canDelete?: (answer: AnswerView) => boolean;
+  onDelete?: (answerId: number) => void;
 }
 
-function AnswerItem({ answer, canAccept, onVote, onAccept, onComment }: AnswerItemProps) {
+function AnswerItem({
+  answer,
+  canAccept,
+  onVote,
+  onAccept,
+  onComment,
+  canDelete,
+  onDelete,
+}: AnswerItemProps) {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -66,6 +78,11 @@ function AnswerItem({ answer, canAccept, onVote, onAccept, onComment }: AnswerIt
                 采纳
               </Button>
             ) : null}
+            {canDelete?.(answer) ? (
+              <Button size="small" danger onClick={() => onDelete?.(answer.id)}>
+                下架
+              </Button>
+            ) : null}
           </Space>
         </Space>
         <Typography.Paragraph style={{ marginBottom: 0, whiteSpace: 'pre-wrap' }}>
@@ -91,7 +108,15 @@ function AnswerItem({ answer, canAccept, onVote, onAccept, onComment }: AnswerIt
   );
 }
 
-export function AnswerList({ answers, canAccept = false, onVote, onAccept, onComment }: AnswerListProps) {
+export function AnswerList({
+  answers,
+  canAccept = false,
+  onVote,
+  onAccept,
+  onComment,
+  canDelete,
+  onDelete,
+}: AnswerListProps) {
   if (answers.length === 0) {
     return <Typography.Text type="secondary">还没有回答，先来看看别人的思路吧。</Typography.Text>;
   }
@@ -108,6 +133,8 @@ export function AnswerList({ answers, canAccept = false, onVote, onAccept, onCom
           onVote={onVote}
           onAccept={onAccept}
           onComment={onComment}
+          canDelete={canDelete}
+          onDelete={onDelete}
         />
       )}
     />
