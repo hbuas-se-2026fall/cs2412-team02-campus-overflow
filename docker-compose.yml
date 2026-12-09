@@ -1,0 +1,6 @@
+# 一键启动入口：在仓库根目录执行 `docker compose up -d --build` 即可拉起整套环境。
+# 具体服务定义仍在 deploy/docker-compose.yml，这里只做 include，避免维护两份编排。
+name: campus-overflow
+
+include:
+  - path: deploy/docker-compose.yml

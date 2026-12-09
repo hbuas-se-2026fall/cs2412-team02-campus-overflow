@@ -28,7 +28,7 @@
 | `REDIS_PORT` | `6379` | 后端 |
 | `BACKEND_URL` | `http://app:8080` | nginx 反代；Vite 开发代理 |
 | `SERVER_PORT` | `8080` | 后端监听端口 |
-| `SPRING_PROFILES_ACTIVE` | `dev` | 后端 profile（演示数据用 `dev,demo`） |
+| `SPRING_PROFILES_ACTIVE` | `dev,demo` | 后端 profile；默认导入演示数据（20 个问题、6 个账号），生产部署改为 `prod` |
 | `BACKEND_IMAGE` / `WEB_IMAGE` | 本地 build 的 `campus-overflow-app:local` / `campus-overflow-nginx:local` | CI 远程部署时注入 GHCR 镜像；`docker compose pull` 使用 |
 
 宿主机直接跑后端/前端时，把 `DB_HOST`、`REDIS_HOST` 改成 `127.0.0.1`，`BACKEND_URL` 改成 `http://localhost:8080`。

@@ -89,7 +89,7 @@ CampusOverflow/
 | `COOKIE_SECURE` | 会话 Cookie 是否仅走 HTTPS | HTTP 部署必须 `false`，否则登录后 Cookie 不回传（表现为"登录即掉线"）；接入 HTTPS 后改 `true` |
 | `GRAFANA_PASSWORD` | Grafana admin 口令 | 仅 `--profile observability` 启动监控时使用 |
 | `SERVER_PORT` | 后端监听端口 | 默认 `8080`，compose 内固定为 8080 |
-| `SPRING_PROFILES_ACTIVE` | 后端 profile | `dev`＝本地演示（默认）；`prod`＝读取 `application-prod.yml`，变量缺失即启动失败 |
+| `SPRING_PROFILES_ACTIVE` | 后端 profile | `dev,demo`＝本地演示（默认，自动导入演示数据）；`prod`＝读取 `application-prod.yml`，变量缺失即启动失败 |
 | `MYSQL_ROOT_PASSWORD` | MySQL root 口令 | 仅首次初始化数据卷时生效，之后改 `.env` 不会改库里的口令 |
 
 生成密钥：

@@ -62,8 +62,8 @@ services:
     container_name: co-app
     environment:
       <<: *app-environment
-      # Sprint3 本地测试默认使用 dev；需要演示数据时追加 ,demo
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      # 演示/答辩默认加载 demo 演示数据；生产部署请显式设置 SPRING_PROFILES_ACTIVE=prod
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev,demo}
       CO_FIELD_KEY: ${CO_FIELD_KEY:-GB7LwwDgcWpslCMsYtIkTbDrzER+IbjJwhtSu7LPz1I=}
       COOKIE_SECURE: "false"                                   # 通过 HTTPS 发布时改为 true
       TZ: UTC

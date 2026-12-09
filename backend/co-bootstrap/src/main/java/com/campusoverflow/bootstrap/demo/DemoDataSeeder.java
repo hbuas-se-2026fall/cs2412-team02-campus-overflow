@@ -64,6 +64,10 @@ public class DemoDataSeeder implements ApplicationRunner {
         this.demoPassword = demoPassword;
     }
 
+    /** 演示题库条目：作者、标题、正文、标签。 */
+    private record DemoQuestion(Actor author, String title, String body, List<String> tags) {
+    }
+
     @Override
     public void run(ApplicationArguments args) {
         if (identity.findByDisplayName("系统管理员").isPresent()) {
@@ -138,6 +142,64 @@ public class DemoDataSeeder implements ApplicationRunner {
                 想知道它的分词粒度 ngram_token_size 如何影响检索效果和索引体积？
                 """, List.of("mysql", "全文检索")));
 
-        LOG.info("演示数据初始化完成：管理员 admin01 / 教师 T2001 / 助教 TA3001 / 学生 2023001-2023003，密码 {}", demoPassword);
+        // 答辩要求演示数据不少于 20 个问题、5 个标签；上面 3 个是精编问题，这里再补充 17 个常见技术问题。
+        List<DemoQuestion> moreQuestions = List.of(
+                new DemoQuestion(ming, "为什么 MySQL 的联合索引要遵循最左前缀原则？",
+                        "建了 (a, b) 联合索引后，只按 b 查询却用不上索引。联合索引在 B+ 树里先按 a 再按 b 排序，"
+                                + "跳过 a 就定位不到有序区间，只能全表扫描。", List.of("mysql", "索引")),
+                new DemoQuestion(hong, "RR 隔离级别下幻读到底能不能完全避免？",
+                        "InnoDB 的 RR 用 MVCC 解决快照读的幻读，但当前读（SELECT ... FOR UPDATE）仍要靠间隙锁。"
+                                + "范围条件写不好时依然会看到新插入的行。", List.of("数据库", "事务")),
+                new DemoQuestion(gang, "为什么给字符串字段建索引时建议使用前缀索引？",
+                        "邮箱、URL 这类长字符串整列建索引很占空间，前缀索引只取前 N 个字符，"
+                                + "在区分度足够的前提下能显著降低索引体积。", List.of("mysql", "索引")),
+                new DemoQuestion(teacher, "缓存穿透、缓存击穿和缓存雪崩分别怎么处理？",
+                        "穿透是查不存在的数据，用空值缓存或布隆过滤器；击穿是热点 key 失效，用互斥重建；"
+                                + "雪崩是大量 key 同时过期，给 TTL 加随机抖动并做多级缓存。", List.of("redis", "缓存")),
+                new DemoQuestion(ming, "Redis 的 ZSET 如何实现排行榜的同分排名？",
+                        "ZSET 默认按 score 升序、score 相同按 member 字典序，同分时排名会受 member 影响；"
+                                + "常见做法是把时间戳拼进 member，保证同分也能稳定排序。", List.of("redis", "缓存")),
+                new DemoQuestion(hong, "HashMap 在 JDK 8 里为什么改成红黑树？",
+                        "链表过长时查询退化成 O(n)，JDK 8 在链表长度达到 8 且桶容量足够时转红黑树，"
+                                + "把最坏查找复杂度降到 O(log n)。", List.of("java", "数据结构")),
+                new DemoQuestion(gang, "线程池的 corePoolSize 和 maximumPoolSize 应该怎么配？",
+                        "CPU 密集型任务线程数接近核数，IO 密集型可以适当放大；"
+                                + "还要结合队列容量一起看，队列过大时 maximumPoolSize 实际上不会生效。", List.of("java", "并发")),
+                new DemoQuestion(teacher, "@Transactional 的 REQUIRES_NEW 传播级别有什么坑？",
+                        "REQUIRES_NEW 会挂起外层事务并新开一个事务，如果内层回滚、外层继续提交，"
+                                + "很容易出现部分成功；同时它需要独立的数据库连接，连接池小时可能死锁。", List.of("spring-boot", "事务")),
+                new DemoQuestion(ming, "Spring Boot 自动配置的原理是什么？",
+                        "启动类上的 @EnableAutoConfiguration 通过 AutoConfigurationImportSelector 读取 "
+                                + "META-INF/spring/...AutoConfiguration.imports，再按 @Conditional 条件决定是否装配。", List.of("spring-boot", "java")),
+                new DemoQuestion(hong, "快速排序在什么情况下会退化成 O(n²)？",
+                        "每次划分都极端不平衡时（例如已排序数组总选第一个元素做基准），递归深度变成 n；"
+                                + "随机化基准或三数取中可以缓解。", List.of("算法", "数据结构")),
+                new DemoQuestion(gang, "红黑树和 AVL 树在工程上应该怎么选？",
+                        "AVL 更严格平衡、查询略快，但插入删除的旋转更多；红黑树平衡条件更松，"
+                                + "写多读少的场景更合适，Java 的 TreeMap 和 HashMap 都选了红黑树。", List.of("数据结构", "红黑树")),
+                new DemoQuestion(teacher, "HTTP 的 Keep-Alive 和 TCP 长连接是一回事吗？",
+                        "不是。Keep-Alive 是 HTTP 层复用同一条 TCP 连接发多个请求，"
+                                + "TCP 长连接则是传输层不主动断开；HTTP/1.1 默认开启 Keep-Alive。", List.of("网络", "http")),
+                new DemoQuestion(ming, "为什么 HTTPS 同时需要非对称加密和对称加密？",
+                        "握手阶段用非对称加密安全地协商出会话密钥，之后用对称加密传输数据；"
+                                + "这样既解决了密钥分发，又避免了非对称加密的性能开销。", List.of("网络", "http")),
+                new DemoQuestion(hong, "Docker 多阶段构建为什么能显著减小镜像体积？",
+                        "builder 阶段下载依赖、编译打包，runtime 阶段只拷贝产物和运行时，"
+                                + "源码、Maven 缓存和编译工具都不会进入最终镜像。", List.of("docker", "部署")),
+                new DemoQuestion(gang, "Testcontainers 和内存数据库做集成测试有什么区别？",
+                        "Testcontainers 启动真实 MySQL/Redis，能验证 Flyway、ngram 索引和 SQL 方言；"
+                                + "H2 之类的内存库行为与生产差异大，容易把问题留到线上。", List.of("测试", "部署")),
+                new DemoQuestion(teacher, "React 的 useEffect 依赖数组到底该怎么写？",
+                        "依赖数组要包含 effect 里用到的所有响应式值；空数组只执行一次，"
+                                + "漏写依赖会读到旧值，写多了又会导致重复执行。", List.of("前端", "react")),
+                new DemoQuestion(ming, "TypeScript 的 unknown 和 any 应该怎么选？",
+                        "any 会关闭类型检查，unknown 则要求先做类型收窄再使用；"
+                                + "处理外部输入时优先用 unknown，把校验显式写出来。", List.of("前端", "typescript")));
+
+        moreQuestions.forEach(q -> questions.post(q.author(),
+                new PostQuestionCommand(courseId, q.title(), q.body(), q.tags())));
+
+        LOG.info("演示数据初始化完成：管理员 admin01 / 教师 T2001 / 助教 TA3001 / 学生 2023001-2023003，"
+                + "共 20 个问题，密码 {}", demoPassword);
     }
 }

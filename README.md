@@ -1,28 +1,65 @@
-# CampusOverflow · 学生初始框架（Java / Spring Boot 3）
+# CampusOverflow · 校园问答平台
 
-这是《软件工程》贯穿项目的**起始代码**。整体骨架、构建脚本、部署与 CI 已经就位，
-**四个限界上下文中的 Identity（身份与认证）是完整的参考实现**，其余三个上下文的核心业务留给你们按 Sprint 实现。
+CampusOverflow 是面向高校师生的课程问答社区：学生按课程提问、回答、投票与评论，教师/助教可以采纳答案、
+做教师认证、发起悬赏；系统通过声誉、徽章、排行榜、中文全文检索与站内通知形成学习闭环。
 
-现在克隆下来直接跑 `mvn test`，你会看到**大量失败的测试**——这不是环境坏了，这是你们这学期的需求说明书。
+后端是模块化单体 + 六边形分层，按限界上下文拆成 Identity / Q&A / Reputation / Discovery 四个上下文，
+跨上下文只经 `*-api` 或集成事件通信；前端是 React 18 + TypeScript + Vite。
 
-## 1. 五分钟跑起来
+![上下文映射图](docs/ddd/ContextMap.png)
+
+答辩冻结版本标签：`v1.0-final`。
+
+## 1. 一键启动（答辩 / 演示）
+
+在**仓库根目录**执行（需要 Docker Desktop，Compose v2.20+；根目录的 `docker-compose.yml` 通过 `include`
+复用 `deploy/docker-compose.yml`，也可以直接用 `docker compose -f deploy/docker-compose.yml up -d --build`）：
 
 ```bash
-# 1) 一键起完整环境（app + nginx + MySQL + Redis）
-docker compose -f deploy/docker-compose.yml up -d --build
-#    前端入口 http://localhost，后端 http://localhost:8080
+docker compose up -d --build
+```
 
-# 2) 只起中间件、在宿主机跑后端/前端时：
-docker compose -f deploy/docker-compose.yml up -d mysql redis
+启动完成后：
 
-# 3) 编译并跑测试（第一次会红，这是预期的）
-cd backend && mvn clean test
+| 入口 | 地址 |
+|---|---|
+| 前端 | http://localhost |
+| 后端 API | http://localhost:8080 |
+| 健康检查 | http://localhost:8080/actuator/health |
+| Swagger | http://localhost:8080/swagger-ui.html |
 
-# 4) 启动后端（dev profile，不要加 demo，因为演示数据依赖尚未实现的业务代码）
-mvn spring-boot:run -pl co-bootstrap -Dspring-boot.run.profiles=dev
+默认以 `dev,demo` 启动，首次启动会自动导入演示数据：**20 个问题、5 个以上标签、6 个账号**。
+演示 / 测试账号（密码均为 `Campus2026`）：
 
-# 5) 启动前端
+| 角色 | 账号 |
+|---|---|
+| 管理员 | `admin01` |
+| 教师 | `T2001` |
+| 助教 | `TA3001` |
+| 学生 A | `2023001` |
+| 学生 B | `2023002` |
+| 学生 C | `2023003` |
+
+需要不带演示数据的干净环境时，设置 `SPRING_PROFILES_ACTIVE=dev`（写在 `deploy/.env` 或当前终端环境变量里）。
+
+### 本地开发（只起中间件，后端在 IDE 里跑）
+
+```bash
+# 1) 只起 MySQL / Redis
+docker compose up -d mysql redis
+
+# 2) 启动后端（IDEA 运行 CampusOverflowApplication，或命令行）
+cd backend && mvn spring-boot:run -pl co-bootstrap -Dspring-boot.run.profiles=dev,demo
+
+# 3) 启动前端
 cd ../frontend && pnpm install && pnpm dev      # http://localhost:5173
+```
+
+### 端到端冒烟测试（演示电脑一键运行）
+
+```bash
+node scripts/e2e-smoke.mjs --base http://localhost
+# 或 PowerShell：.\scripts\lab6_e2e_frontend.ps1 -Base http://localhost
 ```
 
 ### 部署统一约定
