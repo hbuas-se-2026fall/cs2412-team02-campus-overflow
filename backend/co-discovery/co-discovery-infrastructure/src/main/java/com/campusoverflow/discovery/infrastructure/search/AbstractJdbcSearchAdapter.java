@@ -29,6 +29,9 @@ abstract class AbstractJdbcSearchAdapter implements SearchPort {
     protected abstract String relevanceOrder(SearchQuery q);
 
     @Override
+    // SQL 文本由固定片段（排序枚举 + 固定过滤条件）拼装，所有用户输入均通过命名参数绑定；
+    // 动态 ORDER BY 无法参数化，这里沿用白名单常量，故标记为已审阅的安全拼接。
+    @SuppressWarnings("java:S2077")
     public PageResult<SearchHit> search(SearchQuery q) {
         StringBuilder where = new StringBuilder(" WHERE d.deleted = FALSE");
         MapSqlParameterSource p = new MapSqlParameterSource();

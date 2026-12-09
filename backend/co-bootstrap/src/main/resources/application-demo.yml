@@ -1,0 +1,5 @@
+# 演示数据（demo profile）专用配置。
+# 演示账号口令是公开的课堂演示凭据，不是生产密钥；可用环境变量 CO_DEMO_PASSWORD 覆盖。
+co:
+  demo:
+    password: ${CO_DEMO_PASSWORD:Campus2026}

@@ -26,9 +26,34 @@ import org.springframework.stereotype.Component;
 @Component
 public class JdbcQaReadModel implements QaReadModel {
 
-    private static final String QUESTION_COLUMNS = """
-            id, author_id, course_id, title, %s AS body, accepted_answer_id, score, answer_count, view_count,
-            created_at, updated_at
+    private static final String COUNT_QUESTIONS = "SELECT COUNT(*) FROM qa_question WHERE deleted_at IS NULL";
+    private static final String COUNT_QUESTIONS_BY_COURSE =
+            "SELECT COUNT(*) FROM qa_question WHERE deleted_at IS NULL AND course_id = :courseId";
+    private static final String LIST_QUESTIONS = """
+            SELECT id, author_id, course_id, title, LEFT(body, 600) AS body, accepted_answer_id, score,
+                   answer_count, view_count, created_at, updated_at
+            FROM qa_question WHERE deleted_at IS NULL
+            ORDER BY created_at DESC, id DESC LIMIT :limit OFFSET :offset
+            """;
+    private static final String LIST_QUESTIONS_BY_COURSE = """
+            SELECT id, author_id, course_id, title, LEFT(body, 600) AS body, accepted_answer_id, score,
+                   answer_count, view_count, created_at, updated_at
+            FROM qa_question WHERE deleted_at IS NULL AND course_id = :courseId
+            ORDER BY created_at DESC, id DESC LIMIT :limit OFFSET :offset
+            """;
+    private static final String FIND_QUESTION = """
+            SELECT id, author_id, course_id, title, body, accepted_answer_id, score, answer_count, view_count,
+                   created_at, updated_at
+            FROM qa_question WHERE id = :id AND deleted_at IS NULL
+            """;
+    private static final String FIND_MY_VOTES_QUESTION = """
+            SELECT target_type, target_id, value FROM qa_vote
+            WHERE voter_id = :voter AND target_type = 'QUESTION' AND target_id = :qid
+            """;
+    private static final String FIND_MY_VOTES_WITH_ANSWERS = """
+            SELECT target_type, target_id, value FROM qa_vote
+            WHERE voter_id = :voter AND ((target_type = 'QUESTION' AND target_id = :qid)
+                OR (target_type = 'ANSWER' AND target_id IN (:aids)))
             """;
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -39,20 +64,19 @@ public class JdbcQaReadModel implements QaReadModel {
 
     @Override
     public PageResult<QuestionRow> listQuestions(Long courseId, PageRequest page) {
-        String where = " WHERE deleted_at IS NULL" + (courseId != null ? " AND course_id = :courseId" : "");
         MapSqlParameterSource p = new MapSqlParameterSource()
                 .addValue("courseId", courseId).addValue("limit", page.size()).addValue("offset", page.offset());
-        Long total = jdbc.queryForObject("SELECT COUNT(*) FROM qa_question" + where, p, Long.class);
-        List<QuestionRow> rows = jdbc.query("SELECT " + QUESTION_COLUMNS.formatted("LEFT(body, 600)")
-                + " FROM qa_question" + where + " ORDER BY created_at DESC, id DESC LIMIT :limit OFFSET :offset", p,
+        Long total = jdbc.queryForObject(
+                courseId == null ? COUNT_QUESTIONS : COUNT_QUESTIONS_BY_COURSE, p, Long.class);
+        List<QuestionRow> rows = jdbc.query(
+                courseId == null ? LIST_QUESTIONS : LIST_QUESTIONS_BY_COURSE, p,
                 (rs, i) -> mapQuestion(rs, List.of()));
         return new PageResult<>(withTags(rows), total == null ? 0 : total, page.page(), page.size());
     }
 
     @Override
     public Optional<QuestionRow> findQuestion(long questionId) {
-        List<QuestionRow> rows = jdbc.query("SELECT " + QUESTION_COLUMNS.formatted("body")
-                        + " FROM qa_question WHERE id = :id AND deleted_at IS NULL",
+        List<QuestionRow> rows = jdbc.query(FIND_QUESTION,
                 new MapSqlParameterSource("id", questionId), (rs, i) -> mapQuestion(rs, List.of()));
         return withTags(rows).stream().findFirst();
     }
@@ -84,10 +108,7 @@ public class JdbcQaReadModel implements QaReadModel {
         Map<String, Integer> result = new HashMap<>();
         MapSqlParameterSource p = new MapSqlParameterSource().addValue("voter", voterId).addValue("qid", questionId)
                 .addValue("aids", answerIds);
-        String sql = "SELECT target_type, target_id, value FROM qa_vote WHERE voter_id = :voter AND "
-                + (answerIds.isEmpty()
-                ? "target_type = 'QUESTION' AND target_id = :qid"
-                : "((target_type = 'QUESTION' AND target_id = :qid) OR (target_type = 'ANSWER' AND target_id IN (:aids)))");
+        String sql = answerIds.isEmpty() ? FIND_MY_VOTES_QUESTION : FIND_MY_VOTES_WITH_ANSWERS;
         jdbc.query(sql, p, rs -> {
             result.put(rs.getString("target_type") + ":" + rs.getLong("target_id"), rs.getInt("value"));
         });
