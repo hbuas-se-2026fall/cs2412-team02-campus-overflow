@@ -141,7 +141,8 @@ export async function fetchQuestionDetail(id: number): Promise<QuestionDetail> {
     return found;
   }
   const res = await api.get<QuestionDetail>(`/v1/questions/${id}`);
-  return res.data;
+  // 后端未关联课程时返回 "course": null，统一归一化为 undefined，避免详情页读取 null.code 崩溃
+  return { ...res.data, course: res.data.course ?? undefined };
 }
 
 export async function fetchPopularTags(): Promise<TagCount[]> {
