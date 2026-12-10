@@ -30,20 +30,23 @@ export function AppShell() {
     return () => window.removeEventListener('campusoverflow:unauthorized', onUnauthorized);
   }, [navigate, clear]);
 
-  const selectedKey = pathname.startsWith('/admin')
-    ? '/admin'
-    : pathname.startsWith('/search')
-      ? '/search'
-      : pathname.startsWith('/leaderboard')
-        ? '/leaderboard'
-        : pathname.startsWith('/notifications')
-          ? '/notifications'
-          : pathname.startsWith('/questions/new')
-            ? '/questions/new'
-            : '/questions';
+  const selectedKey = pathname.startsWith('/courses')
+    ? '/courses'
+    : pathname.startsWith('/admin')
+      ? '/admin'
+      : pathname.startsWith('/search')
+        ? '/search'
+        : pathname.startsWith('/leaderboard')
+          ? '/leaderboard'
+          : pathname.startsWith('/notifications')
+            ? '/notifications'
+            : pathname.startsWith('/questions/new')
+              ? '/questions/new'
+              : '/questions';
 
   const menuItems: MenuProps['items'] = [
     { key: '/questions', label: '问题列表' },
+    { key: '/courses', label: '课程' },
     { key: '/search', label: '搜索问题' },
     { key: '/leaderboard', label: '排行榜' },
     {

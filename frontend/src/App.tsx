@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/state/authStore';
 import { AdminPage } from '@/pages/AdminPage';
+import { CoursesPage } from '@/pages/CoursesPage';
 import { LeaderboardPage } from '@/pages/LeaderboardPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NewQuestionPage } from '@/pages/NewQuestionPage';
@@ -43,6 +44,7 @@ export function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route element={<AppShell />}>
           <Route index element={<Navigate to="/questions" replace />} />
+          <Route path="/courses" element={<CoursesPage />} />
           <Route path="/questions" element={<QuestionListPage />} />
           <Route
             path="/questions/new"

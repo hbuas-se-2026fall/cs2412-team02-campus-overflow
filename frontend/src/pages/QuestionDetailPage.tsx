@@ -15,6 +15,7 @@ import {
 } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AnswerList } from '@/features/question/components/AnswerList';
+import { BountyPanel } from '@/features/bounty/components/BountyPanel';
 import { CommentList } from '@/features/question/components/CommentList';
 import { RelatedQuestionsCard } from '@/features/question/components/RelatedQuestionsCard';
 import { TagList } from '@/features/question/components/TagList';
@@ -252,6 +253,12 @@ export function QuestionDetailPage() {
               </Typography.Paragraph>
             </Space>
           </Card>
+
+          <BountyPanel
+            questionId={questionId}
+            canManage={question.permissions.canManage}
+            accepted={question.acceptedAnswerId !== undefined && question.acceptedAnswerId !== null}
+          />
 
           <Divider orientation="left" style={{ margin: 0 }}>
             评论（{question.comments.length}）
