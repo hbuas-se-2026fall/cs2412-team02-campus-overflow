@@ -21,6 +21,9 @@ import java.util.regex.Pattern;
 public class User {
 
     private static final Pattern USERNAME = Pattern.compile("^[A-Za-z0-9]{4,20}$");
+    // 邮箱：本地部分与域名只允许常见字符，域名后缀使用占有量词 ++，不会产生回溯；
+    // Sonar S5852 需要人工确认该正则的线性匹配特性。
+    @SuppressWarnings("java:S5852")
     private static final Pattern EMAIL = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)++$");
 
     private Long id;
